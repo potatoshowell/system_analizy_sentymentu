@@ -16,6 +16,10 @@ Uzasadnienia przy decyzjach z okresu przed 2026-12-07 zostały spisane z perspek
 - **Mapowanie na 3 klasy:** oceny 1–2 → Negative, 3 → Neutral, 4–5 → Positive.
 - **Odrzucone:** zewnętrzne API modeli językowych (koszt każdego zapytania, dane klientów wychodzą poza serwer — RODO).
 
+### PyTorch jako framework ML (2026-12-07)
+- **Dlaczego:** domyślny backend Hugging Face Transformers; od wersji 5 biblioteka nie obsługuje już TensorFlow.
+- **Odrzucone:** równoległa wersja w TensorFlow/Keras — usunięta jako martwy kod (zob. `docs/zmiany/2026-12-07_usuniecie-kodu-tensorflow.md`).
+
 ### PostgreSQL w Dockerze
 - **Dlaczego:** relacyjna baza produkcyjnej klasy, łatwe zapytania analityczne (SQL) dla dashboardu; Docker daje identyczne środowisko na każdym komputerze.
 - Port 5433 zamiast domyślnego 5432, żeby nie kolidować z lokalnie zainstalowanym PostgreSQL.
