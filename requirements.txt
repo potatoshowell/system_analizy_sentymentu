@@ -1,28 +1,30 @@
-# Base & Database
-python-dotenv>=1.0.0
-sqlalchemy>=2.0.0
-psycopg2-binary>=2.9.0
-alembic>=1.13.0
-pydantic>=2.0.0
+# Wersje przypięte do przetestowanego zestawu (Python 3.10).
+# Aktualizacja: zmień wersję, zainstaluj, przetestuj, dopiero potem commit.
 
-# ML & NLP
-torch>=2.0.0
-transformers>=4.38.0
-datasets>=2.18.0
-scikit-learn>=1.4.0
-accelerate>=0.27.0
+# Konfiguracja i baza danych
+pydantic==2.14.4
+pydantic-settings==2.15.0
+SQLAlchemy==2.0.58
+psycopg2-binary==2.9.13
+alembic==1.20.1
 
-# API & Scheduler
-fastapi>=0.110.0
-uvicorn[standard]>=0.28.0
-requests>=2.31.0
-apscheduler>=3.10.0
-pyyaml>=6.0.0
+# ML i NLP
+torch==2.14.1
+transformers==5.20.2
+datasets==5.2.0
+scikit-learn==1.7.2
+accelerate==1.15.0
 
-# Analytics & Dashboard
-streamlit>=1.32.0
-plotly>=5.19.0
-pandas>=2.2.0
+# API i symulator
+fastapi==0.162.5
+uvicorn[standard]==0.54.0
+requests==2.34.2
+APScheduler==3.11.3
 
-# Testing
-pytest>=8.0.0
+# Dashboard
+streamlit==1.65.0
+plotly==7.2.0
+pandas==2.3.3
+
+# Testy
+pytest==9.2.0
