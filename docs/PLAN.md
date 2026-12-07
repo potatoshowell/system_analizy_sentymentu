@@ -10,9 +10,9 @@ Zasady:
 ---
 
 ## Tydzień 1 (7–13 XII) — Git i porządki
-- [ ] Repozytorium Git + prywatne repo na GitHubie, `.gitignore` (bez `.env`, `.venv/`, `models/`, checkpointów)
+- [x] Repozytorium Git + prywatne repo na GitHubie, `.gitignore` (bez `.env`, `.venv/`, `models/`, checkpointów)
 - [x] Usunąć martwy kod TensorFlow (`ml/tf_train.py`, `ml/inference_tf.py`)
-- [ ] Usunąć / przenieść `ml/models/checkpoints/` (1,4 GB, niepotrzebne do działania)
+- [x] Usunąć / przenieść `ml/models/checkpoints/` (1,4 GB, niepotrzebne do działania)
 - [ ] Jedna konfiguracja (dziś rozrzucona: `.env`, `config.yaml`, wartości domyślne w kodzie)
 - [ ] Usunąć duplikat `get_db` (`db/session.py` vs `api/dependencies.py`)
 - [ ] Ujednolicić domyślny `DATABASE_URL` (w `dashboard/app.py` błędne dane logowania)
