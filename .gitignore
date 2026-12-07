@@ -1,0 +1,23 @@
+# Sekrety
+.env
+
+# Środowiska Pythona
+.venv/
+.venv_old/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Dane
+data/raw/*
+data/staging/*
+!data/README.md
+
+# Modele i checkpointy (za duże do repozytorium)
+models/*
+!models/README.md
+ml/models/
+*.safetensors
+*.pt
+*.pth
+*.bin

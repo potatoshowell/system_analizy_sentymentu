@@ -1,0 +1,28 @@
+# Base & Database
+python-dotenv>=1.0.0
+sqlalchemy>=2.0.0
+psycopg2-binary>=2.9.0
+alembic>=1.13.0
+pydantic>=2.0.0
+
+# ML & NLP
+torch>=2.0.0
+transformers>=4.38.0
+datasets>=2.18.0
+scikit-learn>=1.4.0
+accelerate>=0.27.0
+
+# API & Scheduler
+fastapi>=0.110.0
+uvicorn[standard]>=0.28.0
+requests>=2.31.0
+apscheduler>=3.10.0
+pyyaml>=6.0.0
+
+# Analytics & Dashboard
+streamlit>=1.32.0
+plotly>=5.19.0
+pandas>=2.2.0
+
+# Testing
+pytest>=8.0.0

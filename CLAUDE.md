@@ -1,0 +1,47 @@
+# System analizy sentymentu opinii e-commerce
+
+Projekt na **pracę inżynierską** pt. „System analizy sentymentu opinii użytkowników z dashboardem analitycznym”
+(Inżynieria Oprogramowania, studia I stopnia). Termin oddania: ok. początek marca 2027.
+Kontekst do pisania pracy (w Wordzie): [docs/kontekst_pracy.md](docs/kontekst_pracy.md) — aktualizuj tabelę „Stan realizacji” po każdej ukończonej funkcji.
+Promotor: nacisk na **inżynierię oprogramowania**, nie na badania AI. Model ML to jeden z komponentów, nie temat główny.
+
+Pozycjonowanie: narzędzie dla sprzedawcy / menedżera produktu, które na własnym serwerze (RODO, brak kosztów API)
+analizuje polskie opinie o produktach i samo alarmuje o problemach z jakością.
+
+## Zasady współpracy
+
+- Komunikacja po polsku.
+- Każdą zmianę w kodzie dokumentuj w `docs/zmiany/RRRR-MM-DD_krotka-nazwa.md` z sekcjami: **Problem**, **Stary kod** (z plikiem i liniami), **Nowy kod**, **Dlaczego tak**, **Jak sprawdzić**. W czacie tylko krótkie podsumowanie + link do pliku. Drobiazgi (zmiana nazwy, nieużywany import) — jedna linijka w zbiorczym pliku dnia. Autor musi rozumieć cały kod na obronie.
+- Nie przytakuj: jeśli pomysł autora jest słaby, powiedz wprost i zaproponuj lepszy.
+- Ważne decyzje architektoniczne dopisuj do [docs/decyzje.md](docs/decyzje.md) (przydadzą się przy pisaniu pracy).
+- Postęp odhaczaj w [docs/PLAN.md](docs/PLAN.md).
+- Nie commituj `.env`, `.venv/`, `models/`, checkpointów.
+
+## Architektura
+
+```
+ingestion/ (symulator)  →  api/ (FastAPI + model z ml/)  →  db/ (PostgreSQL w Dockerze)  →  dashboard/ (Streamlit)
+```
+
+- `api/` — FastAPI: `routers/sentiment.py` (`POST /sentiment/predict`, `POST /sentiment/analyze-review`), `services/`, `schemas/` (Pydantic), `dependencies.py` (sesja DB, singleton modelu).
+- `ml/` — `inference.py` (klasa `SentimentPredictor`), `train.py` (fine-tuning `allegro/herbert-base-cased` na `allegro/klej-allegro-reviews`, 3 klasy: oceny 1–2 Negative, 3 Neutral, 4–5 Positive).
+- `models/herbert-sentiment-v1/` — wytrenowany model (nie w repo, ~500 MB).
+- `db/` — `models.py` (SQLAlchemy: `products`, `staging_reviews`, `raw_reviews`, `sentiment_predictions`), `session.py`, `init_db.py`, `seed/seed_data.py`.
+- `ingestion/` — `scheduler.py` (APScheduler) co N s woła `replay.py`, który bierze nieprzetworzony rekord ze `staging_reviews` i wysyła go do API. Ustawienia w `config.yaml`.
+- `dashboard/` — Streamlit: `app.py` + strony `pages/` (Overview, Products, MLOps).
+
+## Uruchomienie (Windows, PowerShell)
+
+Wszystko uruchamiaj **z folderu `projekt/`** i przez `python -m ...` (importy i ścieżki są względne).
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+docker compose up -d                 # PostgreSQL na porcie 5433 (postgres / postgrespassword, baza sentiment_db)
+python -m db.init_db                 # najpierw tabele
+python -m db.seed.seed_data          # UWAGA: czyści wszystkie tabele i wgrywa 200 recenzji
+uvicorn api.main:app --reload        # terminal 1 — http://127.0.0.1:8000/docs
+python -m ingestion.scheduler        # terminal 2 — dopiero gdy API działa
+streamlit run dashboard/app.py       # terminal 3 — http://localhost:8501
+```
+
+Dane przetrwają restart (wolumen Dockera `postgres_data`). Pełne wyczyszczenie: `docker compose down -v`.
