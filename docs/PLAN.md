@@ -13,10 +13,10 @@ Zasady:
 - [x] Repozytorium Git + prywatne repo na GitHubie, `.gitignore` (bez `.env`, `.venv/`, `models/`, checkpointów)
 - [x] Usunąć martwy kod TensorFlow (`ml/tf_train.py`, `ml/inference_tf.py`)
 - [x] Usunąć / przenieść `ml/models/checkpoints/` (1,4 GB, niepotrzebne do działania)
-- [ ] Jedna konfiguracja (dziś rozrzucona: `.env`, `config.yaml`, wartości domyślne w kodzie)
-- [ ] Usunąć duplikat `get_db` (`db/session.py` vs `api/dependencies.py`)
-- [ ] Ujednolicić domyślny `DATABASE_URL` (w `dashboard/app.py` błędne dane logowania)
-- [ ] Przypiąć wersje bibliotek w `requirements.txt` (model zapisany w transformers 5.x)
+- [x] Jedna konfiguracja (dziś rozrzucona: `.env`, `config.yaml`, wartości domyślne w kodzie)
+- [x] Usunąć duplikat `get_db` (`db/session.py` vs `api/dependencies.py`)
+- [x] Ujednolicić domyślny `DATABASE_URL` (w `dashboard/app.py` błędne dane logowania)
+- [x] Przypiąć wersje bibliotek w `requirements.txt` (model zapisany w transformers 5.x)
 - [x] Seed: nie czyścić bazy domyślnie (`force=True` w `__main__`), obsłużyć brak tabel
 
 ## Tydzień 2 (14–20 XII) — Schemat i kolejka przetwarzania

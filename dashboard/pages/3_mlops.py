@@ -1,16 +1,13 @@
-import os
 import streamlit as st
 import pandas as pd
 import plotly.express as px
-from sqlalchemy import create_engine
-from dotenv import load_dotenv
 
-load_dotenv()
+from dashboard.database import get_engine
+
 st.set_page_config(page_title="MLOps Monitoring", layout="wide")
 st.title("⚙️ Monitoring Modelu HerBERT (MLOps)")
 
-DB_URL = os.getenv("DATABASE_URL", "postgresql://postgres:postgrespassword@127.0.0.1:5433/sentiment_db")
-engine = create_engine(DB_URL)
+engine = get_engine()
 
 @st.cache_data(ttl=10)
 def load_ml_metrics():

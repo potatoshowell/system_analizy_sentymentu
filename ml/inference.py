@@ -1,14 +1,14 @@
+from pathlib import Path
+
 import torch
-import os
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT_MODEL_PATH = os.path.join(BASE_DIR, "models", "herbert-sentiment-v1")
+from config import settings
 
 class SentimentPredictor:
-    def __init__(self, model_path: str = DEFAULT_MODEL_PATH):
+    def __init__(self, model_path: Path = settings.model_path):
         self.model_path = model_path
-        self.version = "herbert-v1.0"
+        self.version = settings.model_version
         
         # 1. Ładowanie tokenizatora i modelu TYLKO RAZ przy tworzeniu obiektu
         self.tokenizer = AutoTokenizer.from_pretrained(self.model_path)

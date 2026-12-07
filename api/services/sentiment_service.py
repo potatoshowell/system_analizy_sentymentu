@@ -24,7 +24,7 @@ class SentimentService:
             "sentiment_label": label,
             "confidence_score": confidence,
             "execution_time_ms": execution_time_ms,
-            "model_version": getattr(predictor, "version", "herbert-v1.0")
+            "model_version": predictor.version
         }
 
     @staticmethod

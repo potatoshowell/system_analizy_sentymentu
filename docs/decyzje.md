@@ -20,6 +20,15 @@ Uzasadnienia przy decyzjach z okresu przed 2026-12-07 zostały spisane z perspek
 - **Dlaczego:** domyślny backend Hugging Face Transformers; od wersji 5 biblioteka nie obsługuje już TensorFlow.
 - **Odrzucone:** równoległa wersja w TensorFlow/Keras — usunięta jako martwy kod (zob. `docs/zmiany/2026-12-07_usuniecie-kodu-tensorflow.md`).
 
+### Konfiguracja przez `pydantic-settings` w jednym pliku `config.py` (2026-12-07)
+- **Dlaczego:** jedno źródło prawdy zamiast ustawień w 9 plikach; walidacja typów przy starcie;
+  zmienne środowiskowe mają pierwszeństwo przed `.env` (zgodne z zasadą „konfiguracja w środowisku” z metodyki Twelve-Factor App, ułatwia Dockera).
+- **Odrzucone:** osobny plik YAML dla symulatora (drugie źródło ustawień, które rozjechało się z `.env`);
+  ręczne `os.getenv` w każdym module (brak walidacji, rozjeżdżające się wartości domyślne).
+
+### Przypięte wersje bibliotek (2026-12-07)
+- **Dlaczego:** powtarzalna instalacja na każdym komputerze, w Dockerze i w CI.
+
 ### PostgreSQL w Dockerze
 - **Dlaczego:** relacyjna baza produkcyjnej klasy, łatwe zapytania analityczne (SQL) dla dashboardu; Docker daje identyczne środowisko na każdym komputerze.
 - Port 5433 zamiast domyślnego 5432, żeby nie kolidować z lokalnie zainstalowanym PostgreSQL.

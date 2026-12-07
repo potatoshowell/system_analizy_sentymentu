@@ -1,6 +1,7 @@
 import logging
 from apscheduler.schedulers.blocking import BlockingScheduler
-from ingestion.replay import replay_single_batch, load_config
+from config import settings
+from ingestion.replay import replay_single_batch
 
 # Konfiguracja czytelnych logów
 logging.basicConfig(
@@ -12,9 +13,8 @@ logger = logging.getLogger(__name__)
 
 def start_scheduler() -> None:
     """Inicjalizuje i uruchamia harmonogram symulacji strumienia opinii."""
-    # 1. Odczytujemy interwał z pliku konfiguracyjnego YAML
-    config = load_config()
-    interval_seconds = config["simulation"].get("interval_seconds", 5)
+    # 1. Odczytujemy interwał z konfiguracji (config.py / .env)
+    interval_seconds = settings.ingestion_interval_seconds
 
     # 2. Tworzymy instancję BlockingScheduler (działa w wątku głównym)
     scheduler = BlockingScheduler()

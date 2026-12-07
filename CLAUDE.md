@@ -27,8 +27,9 @@ ingestion/ (symulator)  →  api/ (FastAPI + model z ml/)  →  db/ (PostgreSQL 
 - `ml/` — `inference.py` (klasa `SentimentPredictor`), `train.py` (fine-tuning `allegro/herbert-base-cased` na `allegro/klej-allegro-reviews`, 3 klasy: oceny 1–2 Negative, 3 Neutral, 4–5 Positive).
 - `models/herbert-sentiment-v1/` — wytrenowany model (nie w repo, ~500 MB).
 - `db/` — `models.py` (SQLAlchemy: `products`, `staging_reviews`, `raw_reviews`, `sentiment_predictions`), `session.py`, `init_db.py`, `seed/seed_data.py`.
-- `ingestion/` — `scheduler.py` (APScheduler) co N s woła `replay.py`, który bierze nieprzetworzony rekord ze `staging_reviews` i wysyła go do API. Ustawienia w `config.yaml`.
-- `dashboard/` — Streamlit: `app.py` + strony `pages/` (Overview, Products, MLOps).
+- `ingestion/` — `scheduler.py` (APScheduler) co N s woła `replay.py`, który bierze nieprzetworzony rekord ze `staging_reviews` i wysyła go do API.
+- `dashboard/` — Streamlit: `app.py` + strony `pages/` (Overview, Products, MLOps); wspólne połączenie z bazą w `database.py`.
+- `config.py` — **jedyne** źródło ustawień (`pydantic-settings`, czyta `.env`). Nowe ustawienia dodawaj tutaj, nie przez `os.getenv`.
 
 ## Uruchomienie (Windows, PowerShell)
 
@@ -41,7 +42,7 @@ python -m db.seed.seed_data          # tworzy tabele i wgrywa 200 opinii; gdy da
                                      # reset demo: --force (USUWA wszystkie dane), liczba opinii: --limit N
 uvicorn api.main:app --reload        # terminal 1 — http://127.0.0.1:8000/docs
 python -m ingestion.scheduler        # terminal 2 — dopiero gdy API działa
-streamlit run dashboard/app.py       # terminal 3 — http://localhost:8501
+python -m streamlit run dashboard/app.py   # terminal 3 — http://localhost:8501 (musi być `python -m`)
 ```
 
 Dane przetrwają restart (wolumen Dockera `postgres_data`). Pełne wyczyszczenie: `docker compose down -v`.

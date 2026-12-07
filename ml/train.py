@@ -11,9 +11,12 @@ from transformers import (
 )
 from sklearn.metrics import accuracy_score, precision_recall_fscore_support
 
+from config import PROJECT_ROOT, settings
+
 # 1. Konfiguracja
 MODEL_NAME = "allegro/herbert-base-cased"
-OUTPUT_DIR = "./models/herbert-sentiment-v1"
+OUTPUT_DIR = settings.model_path
+CHECKPOINTS_DIR = PROJECT_ROOT / "models" / "checkpoints"
 MAX_LENGTH = 128
 BATCH_SIZE = 16
 EPOCHS = 2
@@ -67,7 +70,7 @@ def main():
     )
 
     training_args = TrainingArguments(
-        output_dir="./models/checkpoints",
+        output_dir=str(CHECKPOINTS_DIR),
         eval_strategy='epoch',
         save_strategy='epoch',
         learning_rate=2e-5,

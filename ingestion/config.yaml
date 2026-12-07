@@ -1,7 +1,0 @@
-api:
-  url: "http://127.0.0.1:8000/sentiment/analyze-review"
-  timeout_seconds: 10
-
-simulation:
-  interval_seconds: 5       # Co ile sekund pobierać nową opinię
-  batch_size: 1             # Ile opinii wysyłać w jednym cyklu

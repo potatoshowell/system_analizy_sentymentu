@@ -1,10 +1,7 @@
-import os
 import streamlit as st
-from sqlalchemy import create_engine, text
-from dotenv import load_dotenv
+from sqlalchemy import text
 
-# Załaduj zmienne z pliku .env
-load_dotenv()
+from dashboard.database import get_engine
 
 # 1. Konfiguracja strony (musi być pierwszą komendą Streamlit w pliku!)
 st.set_page_config(
@@ -14,16 +11,9 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# 2. Połączenie z bazą PostgreSQL (pobierane ze zmiennych środowiskowych)
-DB_URL = os.getenv("DATABASE_URL", "postgresql://user:password@localhost:5433/sentiment_db")
-
-@st.cache_resource
-def get_db_engine():
-    """Tworzy pojedynczą pulę połączeń z bazą (singleton)."""
-    return create_engine(DB_URL, pool_pre_ping=True)
-
+# 2. Sprawdzenie połączenia z bazą PostgreSQL
 try:
-    engine = get_db_engine()
+    engine = get_engine()
     with engine.connect() as conn:
         conn.execute(text("SELECT 1"))
     db_connected = True

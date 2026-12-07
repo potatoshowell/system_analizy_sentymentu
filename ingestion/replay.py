@@ -1,9 +1,8 @@
 import logging
 import requests
-import yaml
-from pathlib import Path
 from sqlalchemy.orm import Session
 
+from config import settings
 from db.session import SessionLocal
 from db.models import StagingReview
 
@@ -14,22 +13,14 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# Bezpieczne określenie ścieżki do config.yaml względem tego pliku
-CONFIG_PATH = Path(__file__).parent / "config.yaml"
-
-
-def load_config() -> dict:
-    """Wczytuje ustawienia z pliku YAML."""
-    with open(CONFIG_PATH, "r", encoding="utf-8") as f:
-        return yaml.safe_load(f)
+ANALYZE_ENDPOINT = "/sentiment/analyze-review"
 
 
 def replay_single_batch() -> None:
     """Główna funkcja wykonująca jeden cykl pobrania i wysyłki danych."""
-    config = load_config()
-    api_url = config["api"]["url"]
-    batch_size = config["simulation"].get("batch_size", 1)
-    timeout = config["api"].get("timeout_seconds", 10)
+    api_url = settings.api_url + ANALYZE_ENDPOINT
+    batch_size = settings.ingestion_batch_size
+    timeout = settings.api_timeout_seconds
 
     # 1. Otwieramy sesję z bazą PostgreSQL
     db: Session = SessionLocal()

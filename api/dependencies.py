@@ -1,5 +1,5 @@
-import os
 from typing import Generator
+from config import settings
 from db.session import SessionLocal
 from ml.inference import SentimentPredictor
 
@@ -32,11 +32,10 @@ class SentimentModelSingleton:
         Jeśli model nie jest jeszcze w pamięci RAM, ładuje go z dysku.
         """
         if cls._predictor is None:
-            model_path = os.getenv("MODEL_PATH", "./models/herbert-sentiment-v1")
-            print(f"🔄 [MLOps] Ładowanie modelu ML z katalogu: {model_path}...")
+            print(f"🔄 [MLOps] Ładowanie modelu ML z katalogu: {settings.model_path}...")
 
             # Ładujemy klasę predyktora z Kroku 1
-            cls._predictor = SentimentPredictor(model_path=model_path)
+            cls._predictor = SentimentPredictor(model_path=settings.model_path)
 
             print("✅ [MLOps] Model HerBERT pomyślnie załadowany do pamięci RAM!")
         return cls._predictor
