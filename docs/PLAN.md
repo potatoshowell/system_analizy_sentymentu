@@ -17,7 +17,7 @@ Zasady:
 - [ ] Usunąć duplikat `get_db` (`db/session.py` vs `api/dependencies.py`)
 - [ ] Ujednolicić domyślny `DATABASE_URL` (w `dashboard/app.py` błędne dane logowania)
 - [ ] Przypiąć wersje bibliotek w `requirements.txt` (model zapisany w transformers 5.x)
-- [ ] Seed: nie czyścić bazy domyślnie (`force=True` w `__main__`), obsłużyć brak tabel
+- [x] Seed: nie czyścić bazy domyślnie (`force=True` w `__main__`), obsłużyć brak tabel
 
 ## Tydzień 2 (14–20 XII) — Schemat i kolejka przetwarzania
 - [ ] Alembic (migracje zamiast `create_all` przy starcie API)

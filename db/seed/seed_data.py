@@ -1,8 +1,10 @@
+import argparse
 import random
 from datasets import load_dataset
 from sqlalchemy import text
 from db.session import SessionLocal, engine
 from db.models import Product, StagingReview
+from db.init_db import init_db
 
 PRODUCTS_DATA = [
     {"name": "Słuchawki Bezprzewodowe Sony WH-1000XM5", "category": "Elektronika"},
@@ -26,6 +28,8 @@ def clear_database():
     print("Baza danych wyczyszczona.")
 
 def seed_database(limit_reviews: int = 200, force: bool = False):
+    init_db()
+
     if force:
         clear_database()
 
@@ -53,16 +57,16 @@ def seed_database(limit_reviews: int = 200, force: bool = False):
             if count >= limit_reviews:
                 break
             
-            text = item.get("text", "").strip()
+            review_text = item.get("text", "").strip()
             rating = item.get("rating", 3)
-            
+
             # Przypisujemy recenzję do losowego produktu z naszej bazy
             assigned_product = random.choice(db_products)
-            
-            if text:
+
+            if review_text:
                 staging_entries.append(
                     StagingReview(
-                        text=text,
+                        text=review_text,
                         rating=rating,
                         product_id=assigned_product.id,
                         is_processed=False
@@ -83,4 +87,9 @@ def seed_database(limit_reviews: int = 200, force: bool = False):
         db.close()
 
 if __name__ == "__main__":
-    seed_database(limit_reviews=200, force=True)
+    parser = argparse.ArgumentParser(description="Wypełnia bazę produktami i opiniami testowymi.")
+    parser.add_argument("--force", action="store_true", help="najpierw USUWA wszystkie dane z bazy")
+    parser.add_argument("--limit", type=int, default=200, help="liczba opinii do pobrania (domyślnie 200)")
+    args = parser.parse_args()
+
+    seed_database(limit_reviews=args.limit, force=args.force)

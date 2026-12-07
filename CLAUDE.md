@@ -37,8 +37,8 @@ Wszystko uruchamiaj **z folderu `projekt/`** i przez `python -m ...` (importy i 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 docker compose up -d                 # PostgreSQL na porcie 5433 (postgres / postgrespassword, baza sentiment_db)
-python -m db.init_db                 # najpierw tabele
-python -m db.seed.seed_data          # UWAGA: czyści wszystkie tabele i wgrywa 200 recenzji
+python -m db.seed.seed_data          # tworzy tabele i wgrywa 200 opinii; gdy dane już są — nic nie robi
+                                     # reset demo: --force (USUWA wszystkie dane), liczba opinii: --limit N
 uvicorn api.main:app --reload        # terminal 1 — http://127.0.0.1:8000/docs
 python -m ingestion.scheduler        # terminal 2 — dopiero gdy API działa
 streamlit run dashboard/app.py       # terminal 3 — http://localhost:8501
