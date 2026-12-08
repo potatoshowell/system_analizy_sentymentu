@@ -11,7 +11,8 @@ analizuje polskie opinie o produktach i samo alarmuje o problemach z jakością.
 ## Zasady współpracy
 
 - Komunikacja po polsku.
-- Każdą zmianę w kodzie dokumentuj w `docs/zmiany/RRRR-MM-DD_krotka-nazwa.md` z sekcjami: **Problem**, **Stary kod** (z plikiem i liniami), **Nowy kod**, **Dlaczego tak**, **Jak sprawdzić**. W czacie tylko krótkie podsumowanie + link do pliku. Drobiazgi (zmiana nazwy, nieużywany import) — jedna linijka w zbiorczym pliku dnia. Autor musi rozumieć cały kod na obronie.
+- **Tryb nauki (od 2026-12-07):** Claude nie zmienia kodu sam. Tłumaczy cel i pojęcia, daje kod małymi porcjami z opisem, autor sam go wpisuje i uruchamia, Claude robi przegląd. Proste rzeczy — najpierw zadanie lub podpowiedź, nie gotowiec. Commit i push robi autor. Wyjątek: autor wprost prosi „zrób to za mnie”.
+- Każdą zmianę w kodzie dokumentuj w `docs/zmiany/NN_RRRR-MM-DD_krotka-nazwa.md` (NN — kolejny numer, dwie cyfry) z sekcjami: **Problem**, **Stary kod** (z plikiem i liniami), **Nowy kod**, **Dlaczego tak**, **Jak sprawdzić**. W czacie tylko krótkie podsumowanie + link do pliku. Drobiazgi (zmiana nazwy, nieużywany import) — jedna linijka w zbiorczym pliku dnia. Autor musi rozumieć cały kod na obronie.
 - Nie przytakuj: jeśli pomysł autora jest słaby, powiedz wprost i zaproponuj lepszy.
 - Ważne decyzje architektoniczne dopisuj do [docs/decyzje.md](docs/decyzje.md) (przydadzą się przy pisaniu pracy).
 - Postęp odhaczaj w [docs/PLAN.md](docs/PLAN.md).
@@ -27,6 +28,7 @@ ingestion/ (symulator)  →  api/ (FastAPI + model z ml/)  →  db/ (PostgreSQL 
 - `ml/` — `inference.py` (klasa `SentimentPredictor`), `train.py` (fine-tuning `allegro/herbert-base-cased` na `allegro/klej-allegro-reviews`, 3 klasy: oceny 1–2 Negative, 3 Neutral, 4–5 Positive).
 - `models/herbert-sentiment-v1/` — wytrenowany model (nie w repo, ~500 MB).
 - `db/` — `models.py` (SQLAlchemy: `products`, `staging_reviews`, `raw_reviews`, `sentiment_predictions`), `session.py`, `init_db.py`, `seed/seed_data.py`.
+- `alembic/` — migracje schematu (`versions/`). Schemat zmieniają **tylko** migracje (`alembic revision --autogenerate -m "..."`, potem `alembic upgrade head`), nie `create_all`. `env.py` bierze adres bazy z `config.py`.
 - `ingestion/` — `scheduler.py` (APScheduler) co N s woła `replay.py`, który bierze nieprzetworzony rekord ze `staging_reviews` i wysyła go do API.
 - `dashboard/` — Streamlit: `app.py` + strony `pages/` (Overview, Products, MLOps); wspólne połączenie z bazą w `database.py`.
 - `config.py` — **jedyne** źródło ustawień (`pydantic-settings`, czyta `.env`). Nowe ustawienia dodawaj tutaj, nie przez `os.getenv`.
@@ -38,7 +40,7 @@ Wszystko uruchamiaj **z folderu `projekt/`** i przez `python -m ...` (importy i 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 docker compose up -d                 # PostgreSQL na porcie 5433 (postgres / postgrespassword, baza sentiment_db)
-python -m db.seed.seed_data          # tworzy tabele i wgrywa 200 opinii; gdy dane już są — nic nie robi
+python -m db.seed.seed_data          # uruchamia migracje Alembic i wgrywa 200 opinii; gdy dane już są — nic nie robi
                                      # reset demo: --force (USUWA wszystkie dane), liczba opinii: --limit N
 uvicorn api.main:app --reload        # terminal 1 — http://127.0.0.1:8000/docs
 python -m ingestion.scheduler        # terminal 2 — dopiero gdy API działa

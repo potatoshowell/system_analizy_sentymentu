@@ -1,11 +1,14 @@
-from db.session import engine, Base
-from db.models import Product, StagingReview, RawReview, SentimentPrediction
+from alembic import command
+from alembic.config import Config
+
+from config import PROJECT_ROOT
+
 
 def init_db():
-    print("Tworzenie tabel w bazie danych PostgreSQL...")
-    # Base.metadata.create_all wysyła zapytania SQL tworzące tabele, jeśli jeszcze nie istnieją
-    Base.metadata.create_all(bind=engine)
-    print("Tabele zostaly pomyslnie utworzone!")
+    print("Uruchamianie migracji bazy danych...")
+    alembic_cfg = Config(str(PROJECT_ROOT / "alembic.ini"))
+    command.upgrade(alembic_cfg, "head")
+    print("Schemat bazy jest aktualny.")
 
 if __name__ == "__main__":
     init_db()

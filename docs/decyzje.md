@@ -18,7 +18,7 @@ Uzasadnienia przy decyzjach z okresu przed 2026-12-07 zostały spisane z perspek
 
 ### PyTorch jako framework ML (2026-12-07)
 - **Dlaczego:** domyślny backend Hugging Face Transformers; od wersji 5 biblioteka nie obsługuje już TensorFlow.
-- **Odrzucone:** równoległa wersja w TensorFlow/Keras — usunięta jako martwy kod (zob. `docs/zmiany/2026-12-07_usuniecie-kodu-tensorflow.md`).
+- **Odrzucone:** równoległa wersja w TensorFlow/Keras — usunięta jako martwy kod (zob. `docs/zmiany/02_2026-12-07_usuniecie-kodu-tensorflow.md`).
 
 ### Konfiguracja przez `pydantic-settings` w jednym pliku `config.py` (2026-12-07)
 - **Dlaczego:** jedno źródło prawdy zamiast ustawień w 9 plikach; walidacja typów przy starcie;
@@ -28,6 +28,13 @@ Uzasadnienia przy decyzjach z okresu przed 2026-12-07 zostały spisane z perspek
 
 ### Przypięte wersje bibliotek (2026-12-07)
 - **Dlaczego:** powtarzalna instalacja na każdym komputerze, w Dockerze i w CI.
+
+### Migracje schematu przez Alembic (2026-12-08)
+- **Dlaczego:** `create_all` tworzy tylko brakujące tabele i nie zmienia istniejących — dodanie kolumny wymagałoby usunięcia bazy z danymi.
+  Migracje to wersjonowana historia schematu (w Gicie), odtwarzalna na każdym środowisku jedną komendą `alembic upgrade head`.
+- **Zasada:** schemat zmieniają wyłącznie migracje; `create_all` usunięty z API i z `init_db`.
+- **Odrzucone:** `create_all` obok Alembica (dwa źródła prawdy — tabela utworzona „po cichu” nie trafia do migracji);
+  ręczne skrypty SQL (brak zapisu, które zmiany wykonano na danej bazie).
 
 ### PostgreSQL w Dockerze
 - **Dlaczego:** relacyjna baza produkcyjnej klasy, łatwe zapytania analityczne (SQL) dla dashboardu; Docker daje identyczne środowisko na każdym komputerze.

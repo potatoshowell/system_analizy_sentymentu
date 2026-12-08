@@ -20,7 +20,7 @@ Zasady:
 - [x] Seed: nie czyścić bazy domyślnie (`force=True` w `__main__`), obsłużyć brak tabel
 
 ## Tydzień 2 (14–20 XII) — Schemat i kolejka przetwarzania
-- [ ] Alembic (migracje zamiast `create_all` przy starcie API)
+- [x] Alembic (migracje zamiast `create_all` przy starcie API)
 - [ ] Zapisywać `original_rating`, `source`, `model_version` (dziś giną)
 - [ ] Kolejka przetwarzania: opinia zapisywana od razu ze statusem `pending`, osobny worker ją analizuje
 - [ ] Model ładowany przy starcie API (lifespan) — usuwa problem duplikatów przy pierwszym zapytaniu

@@ -27,7 +27,7 @@ transformers==5.20.2
 Wersje = dokładnie te, które są zainstalowane w `.venv` i z którymi system został przetestowany.
 
 ## Co jeszcze się zmieniło
-- **Dodane:** `pydantic-settings` (nowa konfiguracja, zob. `2026-12-07_jedna-konfiguracja.md`).
+- **Dodane:** `pydantic-settings` (nowa konfiguracja, zob. `05_2026-12-07_jedna-konfiguracja.md`).
 - **Usunięte:** `python-dotenv` (kod już go nie importuje; `pydantic-settings` instaluje go sam jako swoją zależność)
   oraz `pyyaml` (usunięty `config.yaml`).
 

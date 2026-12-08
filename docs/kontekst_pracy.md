@@ -53,7 +53,8 @@ opisywać wyłącznie jako projekt / kierunki rozwoju, dopóki nie zostaną zaim
 | Baza danych: produkty, opinie, predykcje | Silnik alertów + powiadomienia (e-mail / komunikator) |
 | Symulator strumienia opinii | Logowanie i role użytkowników |
 | Dashboard: przegląd, produkty, monitoring modelu | Rozbieżności ocena vs treść, aspekty (dostawa, jakość, cena) |
-| | Migracje (Alembic), testy, CI, pełna konteneryzacja |
+| Jedna konfiguracja (`pydantic-settings`), przypięte wersje bibliotek | Testy, CI, pełna konteneryzacja |
+| Migracje schematu bazy (Alembic) | |
 
 ## Proponowana struktura pracy (do potwierdzenia z promotorem)
 
