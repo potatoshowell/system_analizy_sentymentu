@@ -7,7 +7,7 @@ from db.session import Base
 class Product(Base):
     __tablename__ = "products"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     category: Mapped[str] = mapped_column(String(100), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
@@ -21,7 +21,7 @@ class StagingReview(Base):
     """Tabela-bufor na dane testowe dla symulatora strumienia."""
     __tablename__ = "staging_reviews"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     text: Mapped[str] = mapped_column(Text, nullable=False)
     rating: Mapped[int] = mapped_column(Integer, nullable=True) # Oryginalna ocena 1-5 z Allegro
     product_id: Mapped[int] = mapped_column(Integer, ForeignKey("products.id"), nullable=False)
@@ -34,10 +34,12 @@ class RawReview(Base):
     """Recenzje przyjęte do analizy przez nasze API."""
     __tablename__ = "raw_reviews"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     product_id: Mapped[int] = mapped_column(Integer, ForeignKey("products.id"), nullable=False)
     text: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    original_rating: Mapped[int] = mapped_column(Integer, nullable=True) # ocena 1-5 od klienta, NULL = sklep nie zbiera ocen
+    source: Mapped[str] = mapped_column(String(50), nullable=False) # np. user_input, web_scraper, simulator
 
     product = relationship("Product", back_populates="raw_reviews")
     prediction = relationship("SentimentPrediction", back_populates="review", uselist=False, cascade="all, delete-orphan")
@@ -47,8 +49,9 @@ class SentimentPrediction(Base):
     """Wynik analizy sentymentu dokonanej przez model HerBERT."""
     __tablename__ = "sentiment_predictions"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     review_id: Mapped[int] = mapped_column(Integer, ForeignKey("raw_reviews.id"), nullable=False, unique=True)
+    model_version: Mapped[str] = mapped_column(String(50), nullable=False) # herbert-v1.0
     
     label: Mapped[str] = mapped_column(String(20), nullable=False) # 'positive', 'neutral', 'negative'
     confidence_score: Mapped[float] = mapped_column(Float, nullable=False) # np. 0.95 (95% pewności)

@@ -55,6 +55,7 @@ opisywać wyłącznie jako projekt / kierunki rozwoju, dopóki nie zostaną zaim
 | Dashboard: przegląd, produkty, monitoring modelu | Rozbieżności ocena vs treść, aspekty (dostawa, jakość, cena) |
 | Jedna konfiguracja (`pydantic-settings`), przypięte wersje bibliotek | Testy, CI, pełna konteneryzacja |
 | Migracje schematu bazy (Alembic) | |
+| Zapis oceny klienta, źródła opinii i wersji modelu | |
 
 ## Proponowana struktura pracy (do potwierdzenia z promotorem)
 

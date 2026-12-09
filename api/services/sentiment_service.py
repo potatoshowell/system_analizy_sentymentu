@@ -48,7 +48,9 @@ class SentimentService:
             # 1. Zapis surowej opinii klienta w tabeli `raw_reviews`
             new_review = RawReview(
                 product_id=review_data.product_id,
-                text=review_data.review_text
+                text=review_data.review_text,
+                original_rating=review_data.original_rating,
+                source = review_data.source
             )
             db.add(new_review)
             db.flush()  # Generuje `id` bez zatwierdzania transakcji
@@ -61,7 +63,8 @@ class SentimentService:
                 review_id=new_review.id,
                 label=pred_result["sentiment_label"],
                 confidence_score=pred_result["confidence_score"],
-                execution_time_ms=pred_result["execution_time_ms"]
+                execution_time_ms=pred_result["execution_time_ms"],
+                model_version=pred_result["model_version"]
             )
             db.add(new_prediction)
 

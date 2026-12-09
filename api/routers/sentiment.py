@@ -42,7 +42,7 @@ def analyze_and_save_review(
             "review_id": raw_review.id,
             "product_id": raw_review.product_id,
             "review_text": raw_review.text,
-            "original_rating": payload.original_rating,
+            "original_rating": raw_review.original_rating,
             "created_at": raw_review.created_at,
             "prediction": pred_result
         }
