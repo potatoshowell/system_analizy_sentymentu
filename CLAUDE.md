@@ -24,7 +24,7 @@ analizuje polskie opinie o produktach i samo alarmuje o problemach z jakością.
 ingestion/ (symulator)  →  api/ (FastAPI + model z ml/)  →  db/ (PostgreSQL w Dockerze)  →  dashboard/ (Streamlit)
 ```
 
-- `api/` — FastAPI: `routers/sentiment.py` (`POST /sentiment/predict`, `POST /sentiment/analyze-review`), `services/`, `schemas/` (Pydantic), `dependencies.py` (sesja DB, singleton modelu).
+- `api/` — FastAPI: `routers/sentiment.py` (`POST /sentiment/predict`, `POST /sentiment/analyze-review`), `services/`, `schemas/` (Pydantic), `dependencies.py` (sesja DB, `get_model` z `app.state`). Model wczytywany raz przy starcie w `lifespan` (`main.py`).
 - `ml/` — `inference.py` (klasa `SentimentPredictor`), `train.py` (fine-tuning `allegro/herbert-base-cased` na `allegro/klej-allegro-reviews`, 3 klasy: oceny 1–2 Negative, 3 Neutral, 4–5 Positive).
 - `models/herbert-sentiment-v1/` — wytrenowany model (nie w repo, ~500 MB).
 - `db/` — `models.py` (SQLAlchemy: `products`, `staging_reviews`, `raw_reviews`, `sentiment_predictions`), `session.py`, `init_db.py`, `seed/seed_data.py`.

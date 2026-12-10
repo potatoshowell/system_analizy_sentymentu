@@ -23,7 +23,7 @@ Zasady:
 - [x] Alembic (migracje zamiast `create_all` przy starcie API)
 - [x] Zapisywać `original_rating`, `source`, `model_version` (dziś giną)
 - [ ] Kolejka przetwarzania: opinia zapisywana od razu ze statusem `pending`, osobny worker ją analizuje
-- [ ] Model ładowany przy starcie API (lifespan) — usuwa problem duplikatów przy pierwszym zapytaniu
+- [x] Model ładowany przy starcie API (lifespan) — usuwa problem duplikatów przy pierwszym zapytaniu
 - [ ] Symulator nie może utknąć na rekordzie, który zwraca błąd (dziś ponawia w nieskończoność)
 - [ ] `/health` sprawdzający bazę i model
 
