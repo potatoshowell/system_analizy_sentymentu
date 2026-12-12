@@ -28,15 +28,31 @@ class SentimentService:
         }
 
     @staticmethod
-    def process_and_save_review(
-        db: Session,
-        review_data: ReviewCreate,
-        predictor: SentimentPredictor
-    ) -> tuple[RawReview, dict]:
-        """
-        Kompleksowy proces: Zapisuje opinię do bazy, dokonuje predykcji ML
-        i zapisuje jej wynik w powiązanej tabeli.
-        """
+    def process_review(db: Session, review: RawReview, predictor: SentimentPredictor) -> None:
+        """Analizuje jedną opinię z kolejki i zapisuje wynik. Przy błędzie oznacza ją jako failed."""
+        try:
+            pred_result = SentimentService.predict_text(review.text, predictor)
+
+            new_prediction = SentimentPrediction(
+                            review_id=review.id,
+                            label=pred_result["sentiment_label"],
+                            confidence_score=pred_result["confidence_score"],
+                            execution_time_ms=pred_result["execution_time_ms"],
+                            model_version=pred_result["model_version"]
+                        )
+            db.add(new_prediction)
+            
+            review.status = "done"
+            db.commit()
+
+        except Exception as e:
+            db.rollback()
+            review.status = "failed"
+            review.error_message = str(e)
+            db.commit()
+
+    @staticmethod
+    def create_review(db: Session, review_data: ReviewCreate) -> RawReview:
         # 0. Walidacja: czy produkt istnieje? (żeby nie wywalić surowego FK errora z bazy)
         product_exists = db.query(Product.id).filter(
             Product.id == review_data.product_id
@@ -44,36 +60,21 @@ class SentimentService:
         if not product_exists:
             raise ProductNotFoundError(review_data.product_id)
 
-        try:
-            # 1. Zapis surowej opinii klienta w tabeli `raw_reviews`
-            new_review = RawReview(
-                product_id=review_data.product_id,
-                text=review_data.review_text,
-                original_rating=review_data.original_rating,
-                source = review_data.source
-            )
-            db.add(new_review)
-            db.flush()  # Generuje `id` bez zatwierdzania transakcji
+        # 1. Zapis surowej opinii klienta w tabeli `raw_reviews`
 
-            # 2. Przetworzenie tekstu przez model ML
-            pred_result = SentimentService.predict_text(review_data.review_text, predictor)
+        new_review = RawReview(
+            product_id=review_data.product_id,
+            text=review_data.review_text,
+            original_rating=review_data.original_rating,
+            source=review_data.source,
+            status="pending"
+        )
+        db.add(new_review)
 
-            # 3. Zapis wyniku predykcji w tabeli `sentiment_predictions`
-            new_prediction = SentimentPrediction(
-                review_id=new_review.id,
-                label=pred_result["sentiment_label"],
-                confidence_score=pred_result["confidence_score"],
-                execution_time_ms=pred_result["execution_time_ms"],
-                model_version=pred_result["model_version"]
-            )
-            db.add(new_prediction)
+        # 4. Zapis do bazy
+        db.commit()
+        db.refresh(new_review)
+        
+        return new_review
 
-            # 4. Zatwierdzenie całej transakcji
-            db.commit()
-            db.refresh(new_review)
 
-            return new_review, pred_result
-
-        except Exception:
-            db.rollback()
-            raise

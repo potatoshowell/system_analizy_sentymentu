@@ -10,6 +10,11 @@ class ReviewCreate(BaseModel):
     original_rating: Optional[int] = Field(None, ge=1, le=5, description="Gwiazdki przyznane przez klienta (1-5)")
     source: str = Field("user_input", description="Źródło opinii (np. user_input, web_scraper, simulator)")
 
+class ReviewAccepted(BaseModel):
+    """Odpowiedź 202: opinia przyjęta do kolejki, wynik analizy będzie później."""
+    review_id: int
+    status: str
+
 class ReviewResponse(BaseModel):
     """Pełna odpowiedź zwrotna po zapisie do bazy i przeanalizowaniu przez ML."""
     review_id: int

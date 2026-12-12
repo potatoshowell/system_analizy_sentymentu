@@ -21,10 +21,14 @@ analizuje polskie opinie o produktach i samo alarmuje o problemach z jakością.
 ## Architektura
 
 ```
-ingestion/ (symulator)  →  api/ (FastAPI + model z ml/)  →  db/ (PostgreSQL w Dockerze)  →  dashboard/ (Streamlit)
+ingestion/ (symulator)  →  api/ (FastAPI, zapis "pending")  →  db/ (PostgreSQL, tabela = kolejka)  →  dashboard/ (Streamlit)
+                                                                    ↕
+                                                     worker/ (model z ml/, pending → done/failed)
 ```
 
-- `api/` — FastAPI: `routers/sentiment.py` (`POST /sentiment/predict`, `POST /sentiment/analyze-review`), `services/`, `schemas/` (Pydantic), `dependencies.py` (sesja DB, `get_model` z `app.state`). Model wczytywany raz przy starcie w `lifespan` (`main.py`).
+- `worker/main.py` — pętla: bierze najstarszą opinię `pending` (`FOR UPDATE SKIP LOCKED`), ustawia `processing`, analizuje modelem, zapisuje predykcję i `done` (błąd → `failed` + `error_message`). Przy starcie przywraca `processing` → `pending`. Statusy: `pending` → `processing` → `done` / `failed`.
+
+- `api/` — FastAPI: `routers/sentiment.py` (`POST /sentiment/predict` — wynik od razu, bez zapisu), `routers/reviews.py` (`POST /reviews` — zapis ze statusem `pending`, odpowiedź 202), `routers/health.py` (`GET /health`), `services/`, `schemas/` (Pydantic), `dependencies.py` (sesja DB, `get_model` z `app.state`). Model wczytywany raz przy starcie w `lifespan` (`main.py`).
 - `ml/` — `inference.py` (klasa `SentimentPredictor`), `train.py` (fine-tuning `allegro/herbert-base-cased` na `allegro/klej-allegro-reviews`, 3 klasy: oceny 1–2 Negative, 3 Neutral, 4–5 Positive).
 - `models/herbert-sentiment-v1/` — wytrenowany model (nie w repo, ~500 MB).
 - `db/` — `models.py` (SQLAlchemy: `products`, `staging_reviews`, `raw_reviews`, `sentiment_predictions`), `session.py`, `init_db.py`, `seed/seed_data.py`.
@@ -43,8 +47,9 @@ docker compose up -d                 # PostgreSQL na porcie 5433 (postgres / pos
 python -m db.seed.seed_data          # uruchamia migracje Alembic i wgrywa 200 opinii; gdy dane już są — nic nie robi
                                      # reset demo: --force (USUWA wszystkie dane), liczba opinii: --limit N
 uvicorn api.main:app --reload        # terminal 1 — http://127.0.0.1:8000/docs
-python -m ingestion.scheduler        # terminal 2 — dopiero gdy API działa
-python -m streamlit run dashboard/app.py   # terminal 3 — http://localhost:8501 (musi być `python -m`)
+python -m worker.main                # terminal 2 — analizuje opinie z kolejki
+python -m ingestion.scheduler        # terminal 3 — dopiero gdy API działa
+python -m streamlit run dashboard/app.py   # terminal 4 — http://localhost:8501 (musi być `python -m`)
 ```
 
 Dane przetrwają restart (wolumen Dockera `postgres_data`). Pełne wyczyszczenie: `docker compose down -v`.

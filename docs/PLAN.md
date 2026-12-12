@@ -22,10 +22,10 @@ Zasady:
 ## Tydzień 2 (14–20 XII) — Schemat i kolejka przetwarzania
 - [x] Alembic (migracje zamiast `create_all` przy starcie API)
 - [x] Zapisywać `original_rating`, `source`, `model_version` (dziś giną)
-- [ ] Kolejka przetwarzania: opinia zapisywana od razu ze statusem `pending`, osobny worker ją analizuje
+- [x] Kolejka przetwarzania: opinia zapisywana od razu ze statusem `pending`, osobny worker ją analizuje
 - [x] Model ładowany przy starcie API (lifespan) — usuwa problem duplikatów przy pierwszym zapytaniu
 - [ ] Symulator nie może utknąć na rekordzie, który zwraca błąd (dziś ponawia w nieskończoność)
-- [ ] `/health` sprawdzający bazę i model
+- [x] `/health` sprawdzający bazę i model
 
 ## Tydzień 3 (21–27 XII, święta) — Wdrożenie i testy
 - [ ] Docker Compose dla całości (API, worker, scheduler, dashboard, baza) — start jednym `docker compose up`

@@ -48,14 +48,16 @@ opisywać wyłącznie jako projekt / kierunki rozwoju, dopóki nie zostaną zaim
 
 | Gotowe | Planowane |
 |---|---|
-| Fine-tuning modelu HerBERT (3 klasy) | Kolejka przetwarzania opinii |
-| API: predykcja oraz analiza z zapisem do bazy | Kilka źródeł danych (webhook, CSV, symulator) — wzorzec Adapter |
+| Fine-tuning modelu HerBERT (3 klasy) | |
+| API: predykcja (`/sentiment/predict`) i przyjmowanie opinii do kolejki (`POST /reviews`, 202) | Kilka źródeł danych (webhook, CSV, symulator) — wzorzec Adapter |
 | Baza danych: produkty, opinie, predykcje | Silnik alertów + powiadomienia (e-mail / komunikator) |
 | Symulator strumienia opinii | Logowanie i role użytkowników |
 | Dashboard: przegląd, produkty, monitoring modelu | Rozbieżności ocena vs treść, aspekty (dostawa, jakość, cena) |
 | Jedna konfiguracja (`pydantic-settings`), przypięte wersje bibliotek | Testy, CI, pełna konteneryzacja |
 | Migracje schematu bazy (Alembic) | |
 | Zapis oceny klienta, źródła opinii i wersji modelu | |
+| Model wczytywany przy starcie API (lifespan), endpoint `/health` (200/503) | |
+| Kolejka przetwarzania w bazie (statusy pending/processing/done/failed) + osobny proces worker | |
 
 ## Proponowana struktura pracy (do potwierdzenia z promotorem)
 

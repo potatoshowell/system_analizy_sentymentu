@@ -41,6 +41,9 @@ class RawReview(Base):
     original_rating: Mapped[int] = mapped_column(Integer, nullable=True) # ocena 1-5 od klienta, NULL = sklep nie zbiera ocen
     source: Mapped[str] = mapped_column(String(50), nullable=False) # np. user_input, web_scraper, simulator
 
+    status: Mapped[str] = mapped_column(String(20), nullable=False, index=True) # pending, processing, done, failed
+    error_message: Mapped[str] = mapped_column(Text, nullable=True) # opis błędu, tylko gdy status = failed
+
     product = relationship("Product", back_populates="raw_reviews")
     prediction = relationship("SentimentPrediction", back_populates="review", uselist=False, cascade="all, delete-orphan")
 

@@ -36,6 +36,18 @@ Uzasadnienia przy decyzjach z okresu przed 2026-12-07 zostały spisane z perspek
 - **Odrzucone:** `create_all` obok Alembica (dwa źródła prawdy — tabela utworzona „po cichu” nie trafia do migracji);
   ręczne skrypty SQL (brak zapisu, które zmiany wykonano na danej bazie).
 
+### Kolejka przetwarzania w bazie (kolumna statusu) zamiast brokera wiadomości (2026-12-11)
+- **Dlaczego:** przyjęcie opinii i jej analiza to dwa niezależne kroki — API odpowiada w milisekundach (`202 Accepted`),
+  awaria modelu nie gubi opinii (zostaje w bazie ze statusem `failed`), model w pamięci tylko w procesie workera.
+  Tabela `raw_reviews` z kolumną `status` sama jest kolejką — bez dodatkowej infrastruktury.
+- **Statusy:** `pending` → `processing` → `done` / `failed` (z opisem błędu).
+- **Ponawianie:** brak automatycznych powtórek dla błędów modelu — przy tym systemie są trwałe (złe dane / zły model),
+  powtórka nic nie da. Błędy przejściowe (baza chwilowo niedostępna) nie zmieniają statusu, więc opinia zostaje `pending`
+  i worker weźmie ją ponownie. Wniosek autora: „przy złym modelu ponawianie nie ma sensu”.
+- **Koszt:** wynik nie jest dostępny od razu w odpowiedzi; kto potrzebuje natychmiastowego wyniku — `POST /sentiment/predict`.
+- **Odrzucone:** przetwarzanie w jednym zapytaniu (klient czeka na model, błąd modelu = utracona opinia);
+  RabbitMQ / Redis (poprawne w dużej skali, ale kolejny kontener do utrzymania przy kilku opiniach na sekundę).
+
 ### PostgreSQL w Dockerze
 - **Dlaczego:** relacyjna baza produkcyjnej klasy, łatwe zapytania analityczne (SQL) dla dashboardu; Docker daje identyczne środowisko na każdym komputerze.
 - Port 5433 zamiast domyślnego 5432, żeby nie kolidować z lokalnie zainstalowanym PostgreSQL.
@@ -51,10 +63,6 @@ Uzasadnienia przy decyzjach z okresu przed 2026-12-07 zostały spisane z perspek
 ---
 
 ## Planowane (do potwierdzenia przy realizacji)
-
-### Kolejka przetwarzania w bazie (kolumna statusu) zamiast brokera wiadomości
-- **Dlaczego:** sklep nie czeka na model, awaria modelu nie gubi danych; nie trzeba dodatkowej infrastruktury.
-- **Odrzucone:** RabbitMQ / Redis — poprawne w dużej skali, ale nadmiarowe przy tym wolumenie danych.
 
 ### Wzorzec Adapter dla źródeł danych
 - **Dlaczego:** webhook, import CSV i symulator trafiają do systemu przez jeden wspólny interfejs; dodanie nowego źródła nie wymaga zmian w reszcie systemu.

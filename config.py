@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     # Symulator strumienia opinii
     ingestion_interval_seconds: int = 5
     ingestion_batch_size: int = 1
+    worker_poll_seconds: float = 1.0
 
     @field_validator("model_path")
     @classmethod
