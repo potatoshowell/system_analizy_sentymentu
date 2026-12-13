@@ -33,7 +33,7 @@ ingestion/ (symulator)  →  api/ (FastAPI, zapis "pending")  →  db/ (PostgreS
 - `models/herbert-sentiment-v1/` — wytrenowany model (nie w repo, ~500 MB).
 - `db/` — `models.py` (SQLAlchemy: `products`, `staging_reviews`, `raw_reviews`, `sentiment_predictions`), `session.py`, `init_db.py`, `seed/seed_data.py`.
 - `alembic/` — migracje schematu (`versions/`). Schemat zmieniają **tylko** migracje (`alembic revision --autogenerate -m "..."`, potem `alembic upgrade head`), nie `create_all`. `env.py` bierze adres bazy z `config.py`.
-- `ingestion/` — `scheduler.py` (APScheduler) co N s woła `replay.py`, który bierze nieprzetworzony rekord ze `staging_reviews` i wysyła go do API.
+- `ingestion/` — `scheduler.py` (APScheduler) co N s woła `replay.py`, który bierze najstarszy nieprzetworzony rekord ze `staging_reviews` i wysyła go na `POST /reviews`. `202` lub `4xx` → rekord oznaczony (4xx = pominięty, log); `5xx` / brak połączenia → ponowienie w następnym cyklu.
 - `dashboard/` — Streamlit: `app.py` + strony `pages/` (Overview, Products, MLOps); wspólne połączenie z bazą w `database.py`.
 - `config.py` — **jedyne** źródło ustawień (`pydantic-settings`, czyta `.env`). Nowe ustawienia dodawaj tutaj, nie przez `os.getenv`.
 

@@ -173,3 +173,5 @@ Wykonane przez autora 2026-12-12.
 ## Własnymi słowami (autor)
 
 _Np.: po co kolejka, co znaczy każdy status i co się dzieje, gdy padnie worker albo baza._
+Kolejkę mamy po to, żeby nie zabić całej pamięci za jednym zamachem np. 1000-ca opinii. Mamy teraz odzielnie zapis nowej opinii oraz jej processowanie. Statusy zapisu 202 - w trakcie przetwarzania(worker ma to zrobić), 500 - nieudany. Takrze nasz worker teraz nie musi byćuruchamiany ponownie: gdy baza pada - dostajemy komunikaz o rozłączeniu, gdy wstaje - worker kontynuje swą działalność.
+

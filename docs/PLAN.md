@@ -24,7 +24,7 @@ Zasady:
 - [x] Zapisywać `original_rating`, `source`, `model_version` (dziś giną)
 - [x] Kolejka przetwarzania: opinia zapisywana od razu ze statusem `pending`, osobny worker ją analizuje
 - [x] Model ładowany przy starcie API (lifespan) — usuwa problem duplikatów przy pierwszym zapytaniu
-- [ ] Symulator nie może utknąć na rekordzie, który zwraca błąd (dziś ponawia w nieskończoność)
+- [x] Symulator nie może utknąć na rekordzie, który zwraca błąd (dziś ponawia w nieskończoność)
 - [x] `/health` sprawdzający bazę i model
 
 ## Tydzień 3 (21–27 XII, święta) — Wdrożenie i testy
