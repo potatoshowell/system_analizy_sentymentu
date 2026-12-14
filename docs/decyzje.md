@@ -48,6 +48,14 @@ Uzasadnienia przy decyzjach z okresu przed 2026-12-07 zostały spisane z perspek
 - **Odrzucone:** przetwarzanie w jednym zapytaniu (klient czeka na model, błąd modelu = utracona opinia);
   RabbitMQ / Redis (poprawne w dużej skali, ale kolejny kontener do utrzymania przy kilku opiniach na sekundę).
 
+### Testy: dubler modelu + osobna baza PostgreSQL (2026-12-14)
+- **Dlaczego dubler modelu:** model nie jest w repozytorium (500 MB) i wczytuje się sekundy — testy w CI by nie ruszyły.
+  Testy sprawdzają kod systemu (API, kolejka, statusy); jakość modelu — metryki ewaluacyjne.
+- **Dlaczego prawdziwy PostgreSQL, a nie SQLite w pamięci:** kolejka używa `FOR UPDATE SKIP LOCKED` i migracji Alembic
+  pisanych pod PostgreSQL; SQLite tego nie obsługuje, więc testy sprawdzałyby inną bazę niż produkcyjna.
+- **Osobna baza `sentiment_test` z bezpiecznikiem nazwy:** testy czyszczą tabele — nigdy na danych deweloperskich.
+- **Odrzucone:** testy na bazie deweloperskiej (utrata danych); mockowanie sesji SQLAlchemy (testy sprawdzałyby mocki, nie SQL).
+
 ### PostgreSQL w Dockerze
 - **Dlaczego:** relacyjna baza produkcyjnej klasy, łatwe zapytania analityczne (SQL) dla dashboardu; Docker daje identyczne środowisko na każdym komputerze.
 - Port 5433 zamiast domyślnego 5432, żeby nie kolidować z lokalnie zainstalowanym PostgreSQL.

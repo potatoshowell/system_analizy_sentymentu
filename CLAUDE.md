@@ -52,4 +52,6 @@ python -m ingestion.scheduler        # terminal 3 — dopiero gdy API działa
 python -m streamlit run dashboard/app.py   # terminal 4 — http://localhost:8501 (musi być `python -m`)
 ```
 
+Testy: `python -m pytest -v` (potrzebny działający Docker). Działają na osobnej bazie `sentiment_test` (tworzy się sama, czyszczona przed każdym testem); model zastępuje `tests/fakes.py:FakePredictor`.
+
 Dane przetrwają restart (wolumen Dockera `postgres_data`). Pełne wyczyszczenie: `docker compose down -v`.

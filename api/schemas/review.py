@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from datetime import datetime
 from typing import Optional
 from api.schemas.prediction import PredictionResponse
@@ -24,5 +24,4 @@ class ReviewResponse(BaseModel):
     created_at: datetime
     prediction: Optional[PredictionResponse] = None
 
-    class Config:
-        from_attributes = True  # Kluczowe! Pozwala Pydanticowi automatycznie konwertować obiekty z bazy danych (SQLAlchemy ORM) na JSON.
+    model_config = ConfigDict(from_attributes=True)  # Kluczowe! Pozwala Pydanticowi automatycznie konwertować obiekty z bazy danych (SQLAlchemy ORM) na JSON.
