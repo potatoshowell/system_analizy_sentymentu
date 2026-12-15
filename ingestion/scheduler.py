@@ -31,7 +31,7 @@ def start_scheduler() -> None:
     )
 
     logger.info("=" * 60)
-    logger.info(f" Uruchomiono symulator strumienia recenzji")
+    logger.info(" Uruchomiono symulator strumienia recenzji")
     logger.info(f" Częstotliwość: co {interval_seconds} sekund")
     logger.info(" Wciśnij Ctrl+C, aby bezpiecznie zatrzymać symulację.")
     logger.info("=" * 60)

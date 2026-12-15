@@ -30,7 +30,8 @@ Zasady:
 ## Tydzień 3 (21–27 XII, święta) — Wdrożenie i testy
 - [ ] Docker Compose dla całości (API, worker, scheduler, dashboard, baza) — start jednym `docker compose up`
 - [x] Szkielet testów pytest (jednostkowe + integracyjne API) — 15 testów, osobna baza `sentiment_test`
-- [ ] CI w GitHub Actions (testy + linter przy każdym pushu)
+- [x] CI w GitHub Actions (testy przy każdym pushu)
+- [ ] Linter (ruff) w CI
 
 ## Tydzień 4 (28 XII – 3 I) — Źródła danych
 - [ ] Wspólny interfejs źródła danych (wzorzec Adapter)

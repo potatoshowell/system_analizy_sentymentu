@@ -38,14 +38,16 @@ class RawReview(Base):
     product_id: Mapped[int] = mapped_column(Integer, ForeignKey("products.id"), nullable=False)
     text: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
-    original_rating: Mapped[int] = mapped_column(Integer, nullable=True) # ocena 1-5 od klienta, NULL = sklep nie zbiera ocen
+    # ocena 1-5 od klienta, NULL = sklep nie zbiera ocen
+    original_rating: Mapped[int] = mapped_column(Integer, nullable=True)
     source: Mapped[str] = mapped_column(String(50), nullable=False) # np. user_input, web_scraper, simulator
 
     status: Mapped[str] = mapped_column(String(20), nullable=False, index=True) # pending, processing, done, failed
     error_message: Mapped[str] = mapped_column(Text, nullable=True) # opis błędu, tylko gdy status = failed
 
     product = relationship("Product", back_populates="raw_reviews")
-    prediction = relationship("SentimentPrediction", back_populates="review", uselist=False, cascade="all, delete-orphan")
+    prediction = relationship("SentimentPrediction", back_populates="review", 
+                              uselist=False, cascade="all, delete-orphan")
 
 
 class SentimentPrediction(Base):

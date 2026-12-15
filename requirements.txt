@@ -29,3 +29,4 @@ pandas==2.3.3
 # Testy
 pytest==9.2.0
 httpx==0.29.0          # wymagane przez fastapi.testclient.TestClient
+ruff==0.17.7
