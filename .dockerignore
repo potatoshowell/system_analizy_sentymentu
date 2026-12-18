@@ -1,0 +1,30 @@
+.env
+.env.example
+
+# Środowiska i cache
+.venv/
+.venv_old/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Model — podpinany jako wolumen, nie kopiowany
+models/
+
+# Git, CI, edytor
+.git/
+.github/
+.vscode/
+.gitignore
+.gitattributes
+
+# Dokumentacja i narzędzia
+docs/
+CLAUDE.md
+tests/
+pytest.ini
+ruff.toml
+docker-compose.yml
+.dockerignore
+

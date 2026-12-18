@@ -53,5 +53,6 @@ python -m streamlit run dashboard/app.py   # terminal 4 — http://localhost:850
 ```
 
 Testy: `python -m pytest -v` (potrzebny działający Docker). Działają na osobnej bazie `sentiment_test` (tworzy się sama, czyszczona przed każdym testem); model zastępuje `tests/fakes.py:FakePredictor`.
+Linter: `ruff check .` (konfiguracja w `ruff.toml`). CI (GitHub Actions) przy każdym pushu uruchamia linter, a potem testy.
 
 Dane przetrwają restart (wolumen Dockera `postgres_data`). Pełne wyczyszczenie: `docker compose down -v`.

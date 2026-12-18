@@ -53,9 +53,9 @@ opisywać wyłącznie jako projekt / kierunki rozwoju, dopóki nie zostaną zaim
 | Baza danych: produkty, opinie, predykcje | Silnik alertów + powiadomienia (e-mail / komunikator) |
 | Symulator strumienia opinii | Logowanie i role użytkowników |
 | Dashboard: przegląd, produkty, monitoring modelu | Rozbieżności ocena vs treść, aspekty (dostawa, jakość, cena) |
-| Jedna konfiguracja (`pydantic-settings`), przypięte wersje bibliotek | Linter w CI, pełna konteneryzacja |
-| CI: GitHub Actions uruchamia testy (z PostgreSQL) przy każdym pushu | |
-| Testy automatyczne: 15 (jednostkowe + integracyjne API i kolejki), osobna baza testowa | |
+| Jedna konfiguracja (`pydantic-settings`), przypięte wersje bibliotek | Pełna konteneryzacja (Docker Compose) |
+| CI: GitHub Actions przy każdym pushu uruchamia linter (ruff) i testy (z PostgreSQL) | |
+| Testy automatyczne: 16 (jednostkowe + integracyjne API i kolejki), osobna baza testowa | |
 | Migracje schematu bazy (Alembic) | |
 | Zapis oceny klienta, źródła opinii i wersji modelu | |
 | Model wczytywany przy starcie API (lifespan), endpoint `/health` (200/503) | |

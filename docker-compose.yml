@@ -11,6 +11,57 @@ services:
       - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d sentiment_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  api:
+    build: .
+    image: sentiment-app
+    environment:
+      DATABASE_URL: postgresql://postgres:postgrespassword@db:5432/sentiment_db
+      MODEL_PATH: /models/herbert-sentiment-v1
+    volumes:
+      - ./models:/models:ro
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+  worker:
+    image: sentiment-app
+    command: ["python", "-m", "worker.main"]
+    environment:
+      DATABASE_URL: postgresql://postgres:postgrespassword@db:5432/sentiment_db
+      MODEL_PATH: /models/herbert-sentiment-v1
+    volumes:
+      - ./models:/models:ro
+    depends_on:
+      db:
+        condition: service_healthy
+  scheduler:
+    image: sentiment-app
+    command: ["python", "-m", "ingestion.scheduler"]
+    environment:
+      DATABASE_URL: postgresql://postgres:postgrespassword@db:5432/sentiment_db
+      API_URL: http://api:8000
+    depends_on:
+      db:
+        condition: service_healthy
+  dashboard:
+    image: sentiment-app
+    command: ["python", "-m", "streamlit", "run", "dashboard/app.py", "--server.headless", "true"]
+    environment:
+      DATABASE_URL: postgresql://postgres:postgrespassword@db:5432/sentiment_db
+    ports:
+      - "8501:8501"
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   postgres_data:
+
+
+
