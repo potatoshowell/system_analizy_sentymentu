@@ -56,6 +56,16 @@ Uzasadnienia przy decyzjach z okresu przed 2026-12-07 zostały spisane z perspek
 - **Osobna baza `sentiment_test` z bezpiecznikiem nazwy:** testy czyszczą tabele — nigdy na danych deweloperskich.
 - **Odrzucone:** testy na bazie deweloperskiej (utrata danych); mockowanie sesji SQLAlchemy (testy sprawdzałyby mocki, nie SQL).
 
+### Cały system w Docker Compose, jeden obraz dla wszystkich usług (2026-12-20)
+- **Dlaczego:** uruchomienie jedną komendą, bez instalowania Pythona i bibliotek; te same wersje na każdym komputerze.
+  API, worker, symulator i dashboard mają wspólny kod i biblioteki, więc różnią się tylko komendą startową.
+- **Migracje i dane testowe w jednorazowej usłudze `seed`:** pozostałe usługi startują dopiero po jej udanym zakończeniu,
+  więc żadna nie trafi na bazę bez tabel.
+- **Model jako wolumen tylko do odczytu, nie w obrazie:** mniejszy obraz, podmiana modelu bez budowania.
+- **Koszt:** obraz zajmuje ok. 2,5 GB (głównie torch), także w usługach, które modelu nie używają; folder `models/` trzeba dostarczyć osobno.
+- **Odrzucone:** osobny obraz dla każdej usługi (mniejsze obrazy, ale kilka plików Dockerfile i list bibliotek do utrzymania);
+  Kubernetes (przeznaczony dla wielu serwerów, tu wystarcza jeden).
+
 ### PostgreSQL w Dockerze
 - **Dlaczego:** relacyjna baza produkcyjnej klasy, łatwe zapytania analityczne (SQL) dla dashboardu; Docker daje identyczne środowisko na każdym komputerze.
 - Port 5433 zamiast domyślnego 5432, żeby nie kolidować z lokalnie zainstalowanym PostgreSQL.

@@ -16,6 +16,14 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+  seed:
+    image: sentiment-app
+    command: ["python", "-m", "db.seed.seed_data"]
+    environment:
+      DATABASE_URL: postgresql://postgres:postgrespassword@db:5432/sentiment_db
+    depends_on:
+      db:
+        condition: service_healthy
   api:
     build: .
     image: sentiment-app
@@ -27,8 +35,8 @@ services:
     ports:
       - "8000:8000"
     depends_on:
-      db:
-        condition: service_healthy
+      seed:
+        condition: service_completed_successfully
   worker:
     image: sentiment-app
     command: ["python", "-m", "worker.main"]
@@ -38,8 +46,8 @@ services:
     volumes:
       - ./models:/models:ro
     depends_on:
-      db:
-        condition: service_healthy
+      seed:
+        condition: service_completed_successfully
   scheduler:
     image: sentiment-app
     command: ["python", "-m", "ingestion.scheduler"]
@@ -47,8 +55,8 @@ services:
       DATABASE_URL: postgresql://postgres:postgrespassword@db:5432/sentiment_db
       API_URL: http://api:8000
     depends_on:
-      db:
-        condition: service_healthy
+      seed:
+        condition: service_completed_successfully
   dashboard:
     image: sentiment-app
     command: ["python", "-m", "streamlit", "run", "dashboard/app.py", "--server.headless", "true"]
@@ -57,8 +65,8 @@ services:
     ports:
       - "8501:8501"
     depends_on:
-      db:
-        condition: service_healthy
+      seed:
+        condition: service_completed_successfully
 
 volumes:
   postgres_data:

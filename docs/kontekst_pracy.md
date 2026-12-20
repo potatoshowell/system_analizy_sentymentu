@@ -53,7 +53,8 @@ opisywać wyłącznie jako projekt / kierunki rozwoju, dopóki nie zostaną zaim
 | Baza danych: produkty, opinie, predykcje | Silnik alertów + powiadomienia (e-mail / komunikator) |
 | Symulator strumienia opinii | Logowanie i role użytkowników |
 | Dashboard: przegląd, produkty, monitoring modelu | Rozbieżności ocena vs treść, aspekty (dostawa, jakość, cena) |
-| Jedna konfiguracja (`pydantic-settings`), przypięte wersje bibliotek | Pełna konteneryzacja (Docker Compose) |
+| Jedna konfiguracja (`pydantic-settings`), przypięte wersje bibliotek | |
+| Pełna konteneryzacja: cały system (baza, migracje i seed, API, worker, symulator, dashboard) startuje jednym `docker compose up` | |
 | CI: GitHub Actions przy każdym pushu uruchamia linter (ruff) i testy (z PostgreSQL) | |
 | Testy automatyczne: 16 (jednostkowe + integracyjne API i kolejki), osobna baza testowa | |
 | Migracje schematu bazy (Alembic) | |

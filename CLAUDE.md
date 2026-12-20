@@ -37,13 +37,22 @@ ingestion/ (symulator)  →  api/ (FastAPI, zapis "pending")  →  db/ (PostgreS
 - `dashboard/` — Streamlit: `app.py` + strony `pages/` (Overview, Products, MLOps); wspólne połączenie z bazą w `database.py`.
 - `config.py` — **jedyne** źródło ustawień (`pydantic-settings`, czyta `.env`). Nowe ustawienia dodawaj tutaj, nie przez `os.getenv`.
 
-## Uruchomienie (Windows, PowerShell)
+## Uruchomienie całości w Dockerze
+
+```powershell
+docker compose up -d --build         # db → seed (migracje + dane, kończy się) → api, worker, scheduler, dashboard
+docker compose ps -a                 # seed: Exited (0), reszta: Up
+docker compose logs -f scheduler worker
+```
+Jeden obraz (`Dockerfile`) dla wszystkich usług, różnią się `command`. Model z `./models` jako wolumen `ro`. Adresy między kontenerami to nazwy usług (`db:5432`, `api:8000`). Po zmianie kodu konieczne `--build`.
+
+## Uruchomienie lokalne, do pracy nad kodem (Windows, PowerShell)
 
 Wszystko uruchamiaj **z folderu `projekt/`** i przez `python -m ...` (importy i ścieżki są względne).
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
-docker compose up -d                 # PostgreSQL na porcie 5433 (postgres / postgrespassword, baza sentiment_db)
+docker compose up -d db              # tylko baza: PostgreSQL na porcie 5433 (postgres / postgrespassword, baza sentiment_db)
 python -m db.seed.seed_data          # uruchamia migracje Alembic i wgrywa 200 opinii; gdy dane już są — nic nie robi
                                      # reset demo: --force (USUWA wszystkie dane), liczba opinii: --limit N
 uvicorn api.main:app --reload        # terminal 1 — http://127.0.0.1:8000/docs

@@ -28,7 +28,7 @@ Zasady:
 - [x] `/health` sprawdzający bazę i model
 
 ## Tydzień 3 (21–27 XII, święta) — Wdrożenie i testy
-- [ ] Docker Compose dla całości (API, worker, scheduler, dashboard, baza) — start jednym `docker compose up`
+- [x] Docker Compose dla całości (API, worker, scheduler, dashboard, baza) — start jednym `docker compose up`
 - [x] Szkielet testów pytest (jednostkowe + integracyjne API) — 15 testów, osobna baza `sentiment_test`
 - [x] CI w GitHub Actions (testy przy każdym pushu)
 - [x] Linter (ruff) w CI
