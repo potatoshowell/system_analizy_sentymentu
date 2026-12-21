@@ -66,6 +66,13 @@ Uzasadnienia przy decyzjach z okresu przed 2026-12-07 zostały spisane z perspek
 - **Odrzucone:** osobny obraz dla każdej usługi (mniejsze obrazy, ale kilka plików Dockerfile i list bibliotek do utrzymania);
   Kubernetes (przeznaczony dla wielu serwerów, tu wystarcza jeden).
 
+### Wzorzec Adapter dla źródeł danych (2026-12-21)
+- **Dlaczego:** każdy sklep ma własne nazwy pól. Adapter zamienia je na wspólny `ReviewCreate`, więc nowe źródło to nowy plik
+  i wpis w `sources/registry.py`, bez zmian w endpoincie, serwisie i workerze.
+- **Osobny pakiet `sources/`:** adaptery mają służyć webhookowi i importowi CSV, więc nie należą do samego API.
+- **Odrzucone:** `if/elif` w endpoincie (zmiana działającego kodu przy każdym sklepie);
+  wymaganie od sklepów naszego formatu (integracja po ich stronie, której nie kontrolujemy).
+
 ### PostgreSQL w Dockerze
 - **Dlaczego:** relacyjna baza produkcyjnej klasy, łatwe zapytania analityczne (SQL) dla dashboardu; Docker daje identyczne środowisko na każdym komputerze.
 - Port 5433 zamiast domyślnego 5432, żeby nie kolidować z lokalnie zainstalowanym PostgreSQL.
@@ -82,5 +89,4 @@ Uzasadnienia przy decyzjach z okresu przed 2026-12-07 zostały spisane z perspek
 
 ## Planowane (do potwierdzenia przy realizacji)
 
-### Wzorzec Adapter dla źródeł danych
-- **Dlaczego:** webhook, import CSV i symulator trafiają do systemu przez jeden wspólny interfejs; dodanie nowego źródła nie wymaga zmian w reszcie systemu.
+(brak)

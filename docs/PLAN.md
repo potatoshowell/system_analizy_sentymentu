@@ -34,8 +34,8 @@ Zasady:
 - [x] Linter (ruff) w CI
 
 ## Tydzień 4 (28 XII – 3 I) — Źródła danych
-- [ ] Wspólny interfejs źródła danych (wzorzec Adapter)
-- [ ] Webhook — sklep wysyła opinię na endpoint
+- [x] Wspólny interfejs źródła danych (wzorzec Adapter)
+- [x] Webhook — sklep wysyła opinię na endpoint
 - [ ] Import pliku CSV
 - [ ] Symulator ze **scenariuszem incydentu** („wadliwa partia” produktu X)
 - [ ] Zacząć pisanie: wstęp, przegląd rozwiązań, technologie

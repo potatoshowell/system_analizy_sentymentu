@@ -28,7 +28,8 @@ ingestion/ (symulator)  →  api/ (FastAPI, zapis "pending")  →  db/ (PostgreS
 
 - `worker/main.py` — pętla: bierze najstarszą opinię `pending` (`FOR UPDATE SKIP LOCKED`), ustawia `processing`, analizuje modelem, zapisuje predykcję i `done` (błąd → `failed` + `error_message`). Przy starcie przywraca `processing` → `pending`. Statusy: `pending` → `processing` → `done` / `failed`.
 
-- `api/` — FastAPI: `routers/sentiment.py` (`POST /sentiment/predict` — wynik od razu, bez zapisu), `routers/reviews.py` (`POST /reviews` — zapis ze statusem `pending`, odpowiedź 202), `routers/health.py` (`GET /health`), `services/`, `schemas/` (Pydantic), `dependencies.py` (sesja DB, `get_model` z `app.state`). Model wczytywany raz przy starcie w `lifespan` (`main.py`).
+- `api/` — FastAPI: `routers/sentiment.py` (`POST /sentiment/predict` — wynik od razu, bez zapisu), `routers/reviews.py` (`POST /reviews` — zapis ze statusem `pending`, odpowiedź 202), `routers/webhooks.py` (`POST /webhooks/{source_name}` — opinia w formacie sklepu, tłumaczona adapterem, 202/404/422), `routers/health.py` (`GET /health`), `services/`, `schemas/` (Pydantic), `dependencies.py` (sesja DB, `get_model` z `app.state`). Model wczytywany raz przy starcie w `lifespan` (`main.py`).
+- `sources/` — wzorzec Adapter: `base.py` (interfejs `ReviewSource.to_review`), adaptery `shop_a.py`, `shop_b.py`, `registry.py` (nazwa → adapter). Nowe źródło = nowy plik + wpis w `SOURCES`.
 - `ml/` — `inference.py` (klasa `SentimentPredictor`), `train.py` (fine-tuning `allegro/herbert-base-cased` na `allegro/klej-allegro-reviews`, 3 klasy: oceny 1–2 Negative, 3 Neutral, 4–5 Positive).
 - `models/herbert-sentiment-v1/` — wytrenowany model (nie w repo, ~500 MB).
 - `db/` — `models.py` (SQLAlchemy: `products`, `staging_reviews`, `raw_reviews`, `sentiment_predictions`), `session.py`, `init_db.py`, `seed/seed_data.py`.
