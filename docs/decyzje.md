@@ -73,6 +73,12 @@ Uzasadnienia przy decyzjach z okresu przed 2026-12-07 zostały spisane z perspek
 - **Odrzucone:** `if/elif` w endpoincie (zmiana działającego kodu przy każdym sklepie);
   wymaganie od sklepów naszego formatu (integracja po ich stronie, której nie kontrolujemy).
 
+### Import CSV: częściowy, z raportem błędów (2026-12-23)
+- **Dlaczego:** poprawne wiersze trafiają do kolejki, a błędne wracają z numerem wiersza (jak w Excelu) i powodem.
+  Przy dużym pliku z kilkoma literówkami sprzedawca nie traci całego importu i wie, co poprawić.
+- **Wymagane UTF-8 zamiast zgadywania kodowania:** zgadywanie bywa zawodne; Excel ma opcję „CSV UTF-8”. Separator `,` lub `;` rozpoznawany automatycznie.
+- **Odrzucone:** „wszystko albo nic” (jedna literówka blokuje cały plik).
+
 ### PostgreSQL w Dockerze
 - **Dlaczego:** relacyjna baza produkcyjnej klasy, łatwe zapytania analityczne (SQL) dla dashboardu; Docker daje identyczne środowisko na każdym komputerze.
 - Port 5433 zamiast domyślnego 5432, żeby nie kolidować z lokalnie zainstalowanym PostgreSQL.

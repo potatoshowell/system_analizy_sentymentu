@@ -4,7 +4,7 @@ from config import settings
 from ml.inference import SentimentPredictor
 
 from fastapi import FastAPI
-from api.routers import sentiment, health, reviews, webhooks
+from api.routers import sentiment, health, reviews, webhooks, imports
 
 
 @asynccontextmanager
@@ -31,3 +31,5 @@ app.include_router(health.router)
 app.include_router(reviews.router)
 
 app.include_router(webhooks.router)
+
+app.include_router(imports.router)

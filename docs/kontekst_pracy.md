@@ -49,15 +49,16 @@ opisywać wyłącznie jako projekt / kierunki rozwoju, dopóki nie zostaną zaim
 | Gotowe | Planowane |
 |---|---|
 | Fine-tuning modelu HerBERT (3 klasy) | |
-| API: predykcja (`/sentiment/predict`) i przyjmowanie opinii do kolejki (`POST /reviews`, 202) | Import opinii z pliku CSV |
+| API: predykcja (`/sentiment/predict`) i przyjmowanie opinii do kolejki (`POST /reviews`, 202) | |
 | Webhook dla sklepów (`POST /webhooks/{source_name}`), formaty tłumaczone przez wzorzec Adapter | Klucze API dla sklepów, ochrona przed duplikatami opinii |
+| Import CSV (`POST /imports/{source_name}`): poprawne wiersze do kolejki, błędne w raporcie z numerem wiersza; obsługa plików z Excela | |
 | Baza danych: produkty, opinie, predykcje | Silnik alertów + powiadomienia (e-mail / komunikator) |
 | Symulator strumienia opinii | Logowanie i role użytkowników |
 | Dashboard: przegląd, produkty, monitoring modelu | Rozbieżności ocena vs treść, aspekty (dostawa, jakość, cena) |
 | Jedna konfiguracja (`pydantic-settings`), przypięte wersje bibliotek | |
 | Pełna konteneryzacja: cały system (baza, migracje i seed, API, worker, symulator, dashboard) startuje jednym `docker compose up` | |
 | CI: GitHub Actions przy każdym pushu uruchamia linter (ruff) i testy (z PostgreSQL) | |
-| Testy automatyczne: 19 (jednostkowe + integracyjne API i kolejki), osobna baza testowa | |
+| Testy automatyczne: 24 (jednostkowe + integracyjne API i kolejki), osobna baza testowa | |
 | Migracje schematu bazy (Alembic) | |
 | Zapis oceny klienta, źródła opinii i wersji modelu | |
 | Model wczytywany przy starcie API (lifespan), endpoint `/health` (200/503) | |

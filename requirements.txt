@@ -20,6 +20,7 @@ fastapi==0.162.5
 uvicorn[standard]==0.54.0
 requests==2.34.2
 APScheduler==3.11.3
+python-multipart==0.0.32
 
 # Dashboard
 streamlit==1.65.0

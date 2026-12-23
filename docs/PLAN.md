@@ -36,7 +36,7 @@ Zasady:
 ## Tydzień 4 (28 XII – 3 I) — Źródła danych
 - [x] Wspólny interfejs źródła danych (wzorzec Adapter)
 - [x] Webhook — sklep wysyła opinię na endpoint
-- [ ] Import pliku CSV
+- [x] Import pliku CSV
 - [ ] Symulator ze **scenariuszem incydentu** („wadliwa partia” produktu X)
 - [ ] Zacząć pisanie: wstęp, przegląd rozwiązań, technologie
 
