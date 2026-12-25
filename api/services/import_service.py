@@ -32,22 +32,27 @@ def read_csv(content: bytes) -> list[dict]:
 
 
 def import_reviews(db: Session, source: ReviewSource, rows: list[dict]) -> dict:
-    """Dodaje poprawne wiersze do kolejki, a błędne zwraca z numerem i powodem."""
+    """Dodaje poprawne wiersze do kolejki; błędne i powtórzone zwraca z numerem wiersza."""
     accepted = 0
     rejected = []
+    duplicates = []
 
     for row_number, raw in enumerate(rows, start=2):
         try:
             review_data = source.to_review(raw)
-            SentimentService.create_review(db, review_data)
-            accepted += 1
+            _, created = SentimentService.create_review(db, review_data)
+            # Wewnątrz try: liczymy tylko wiersze, które przeszły przez zapis bez wyjątku.
+            if created:
+                accepted += 1
+            else:
+                duplicates.append(row_number)  # ta opinia już jest w bazie, nic nie zapisano
         except ValidationError as e:
             error = e.errors()[0]
             rejected.append({"row": row_number, "reason": f"{error['loc'][0]}: {error['msg']}"})
         except ProductNotFoundError as e:
             rejected.append({"row": row_number, "reason": str(e)})
 
-    return {"accepted": accepted, "rejected": rejected}
+    return {"accepted": accepted, "rejected": rejected, "duplicates": duplicates}
 
 
 

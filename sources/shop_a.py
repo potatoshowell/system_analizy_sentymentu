@@ -10,5 +10,6 @@ class ShopASource(ReviewSource):
             product_id=raw.get("product_id"),
             review_text=raw.get("review_text"),
             original_rating=raw.get("original_rating"),
-            comment=raw.get("comment"),
+            external_id=raw.get("external_id"),
+            source=self.name,
         )

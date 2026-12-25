@@ -10,6 +10,11 @@ class ReviewCreate(BaseModel):
                              json_schema_extra={"example": "Słaba jakość, plastiki skrzypią."})
     original_rating: Optional[int] = Field(None, ge=1, le=5, description="Gwiazdki przyznane przez klienta (1-5)")
     source: str = Field("user_input", description="Źródło opinii (np. user_input, web_scraper, simulator)")
+    external_id: Optional[str] = Field(
+        None, 
+        max_length=100,
+        coerce_numbers_to_str=True,
+        description="Numer opinii w systemie sklepu; chroni przed podwójnym zapisem",)
 
 class ReviewAccepted(BaseModel):
     """Odpowiedź 202: opinia przyjęta do kolejki, wynik analizy będzie później."""

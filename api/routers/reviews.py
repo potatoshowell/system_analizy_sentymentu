@@ -12,7 +12,7 @@ router = APIRouter(prefix="/reviews", tags=["Reviews"])
 def create_review(payload: ReviewCreate, db: Session = Depends(get_db)):
     """Przyjmuje opinię do analizy. Wynik pojawi się w bazie, gdy przetworzy ją worker."""
     try:
-        review = SentimentService.create_review(db, payload)
+        review, created = SentimentService.create_review(db, payload)
     except ProductNotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
     return {"review_id": review.id, "status": review.status}

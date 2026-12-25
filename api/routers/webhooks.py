@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Response
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
@@ -11,7 +11,7 @@ router = APIRouter(prefix="/webhooks", tags=["Webhooks"])
 
 
 @router.post("/{source_name}", response_model=ReviewAccepted, status_code=status.HTTP_202_ACCEPTED)
-def receive_review(source_name: str, payload: dict, db: Session = Depends(get_db)):
+def receive_review(source_name: str, payload: dict, response: Response, db: Session = Depends(get_db)):
     """Przyjmuje opinię w formacie danego sklepu i dodaje ją do kolejki."""
     # 1. Znajdź adapter
     source = get_source(source_name)
@@ -32,7 +32,12 @@ def receive_review(source_name: str, payload: dict, db: Session = Depends(get_db
 
     # 3. Zapisz do kolejki
     try:
-        review = SentimentService.create_review(db, review_data)
+        review, created = SentimentService.create_review(db, review_data)
+ 
     except ProductNotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+    
+    if not created:
+        response.status_code = status.HTTP_200_OK
+        
     return {"review_id": review.id, "status": review.status}

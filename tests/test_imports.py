@@ -32,6 +32,23 @@ def test_good_rows_are_saved_and_bad_rows_reported(client, db, product):
     assert all(r.source == "shop_b" and r.status == "pending" for r in saved)
 
 
+def test_same_file_twice_reports_duplicates(client, db, product):
+    content = (
+        "id_opinii,produkt,komentarz,gwiazdki\n"
+        f"A-1,{product.id},Świetny produkt,5\n"
+        f"A-2,{product.id},Słaba bateria,2\n"
+    ).encode("utf-8")
+
+    first = upload(client, content)
+    second = upload(client, content)  # ktoś wgrał ten sam eksport drugi raz
+
+    assert first.status_code == 200
+    assert first.json() == {"accepted": 2, "rejected": [], "duplicates": []}
+    assert second.status_code == 200
+    assert second.json() == {"accepted": 0, "rejected": [], "duplicates": [2, 3]}
+    assert db.query(RawReview).count() == 2
+
+
 def test_excel_file_with_semicolons_and_bom_is_read(client, db, product):
     # Polski Excel, „CSV UTF-8”: niewidoczny znak BOM na początku, średnik jako separator.
     content = f"\ufeffprodukt;komentarz;gwiazdki\r\n{product.id};Świetne, naprawdę;5\r\n".encode()
@@ -39,7 +56,7 @@ def test_excel_file_with_semicolons_and_bom_is_read(client, db, product):
     response = upload(client, content)
 
     assert response.status_code == 200
-    assert response.json() == {"accepted": 1, "rejected": []}
+    assert response.json() == {"accepted": 1, "rejected": [], "duplicates": []}
     # Przecinek w treści nie rozbił kolumn, bo separatorem jest średnik.
     assert db.query(RawReview).one().text == "Świetne, naprawdę"
 

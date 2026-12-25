@@ -37,8 +37,9 @@ Zasady:
 - [x] Wspólny interfejs źródła danych (wzorzec Adapter)
 - [x] Webhook — sklep wysyła opinię na endpoint
 - [x] Import pliku CSV
+- [x] Ochrona przed duplikatami (webhook i CSV): identyfikator opinii nadany przez sklep
 - [ ] Symulator ze **scenariuszem incydentu** („wadliwa partia” produktu X)
-- [ ] Zacząć pisanie: wstęp, przegląd rozwiązań, technologie
+- [ ] Zacząć pisanie: najpierw krok 0 i podrozdział 4.1 (szczegóły: [pisanie_pracy.md](pisanie_pracy.md))
 
 ## Tydzień 5–6 (4–17 I) — Alerty
 - [ ] Tabela `alerts` (produkt, typ, wartość, próg, czas, status)

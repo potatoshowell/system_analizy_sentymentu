@@ -10,5 +10,6 @@ class ShopBSource(ReviewSource):
             product_id=raw.get("produkt"),
             review_text=raw.get("komentarz"),
             original_rating=raw.get("gwiazdki"),
+            external_id=raw.get("id_opinii"),
             source=self.name,
         )

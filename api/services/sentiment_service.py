@@ -52,29 +52,38 @@ class SentimentService:
             db.commit()
 
     @staticmethod
-    def create_review(db: Session, review_data: ReviewCreate) -> RawReview:
-        # 0. Walidacja: czy produkt istnieje? (żeby nie wywalić surowego FK errora z bazy)
+    def create_review(db: Session, review_data: ReviewCreate) -> tuple[RawReview, bool]:
+        """Zapisuje opinię w kolejce. Zwraca (opinia, czy_nowa); duplikat ze sklepu nie jest zapisywany drugi raz."""
         product_exists = db.query(Product.id).filter(
             Product.id == review_data.product_id
         ).first()
         if not product_exists:
             raise ProductNotFoundError(review_data.product_id)
 
-        # 1. Zapis surowej opinii klienta w tabeli `raw_reviews`
+        # 1. Duplikat: ten sam sklep wysłał już opinię o tym numerze
+        if review_data.external_id is not None:
+            existing = db.query(RawReview).filter(
+                RawReview.source == review_data.source,
+                RawReview.external_id == review_data.external_id,
+            ).first()
+            if existing:
+                return existing, False
 
+        # 2. Zapis surowej opinii klienta w tabeli `raw_reviews`
         new_review = RawReview(
             product_id=review_data.product_id,
             text=review_data.review_text,
             original_rating=review_data.original_rating,
             source=review_data.source,
+            external_id=review_data.external_id,
             status="pending"
         )
         db.add(new_review)
 
-        # 4. Zapis do bazy
+        # 3. Zapis do bazy
         db.commit()
         db.refresh(new_review)
         
-        return new_review
+        return new_review, True
 
 

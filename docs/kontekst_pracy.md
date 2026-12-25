@@ -1,7 +1,7 @@
 # Kontekst pracy dyplomowej — dla asystenta AI przy pisaniu
 
 > Ten plik dołączaj na początku rozmowy z AI (Word / claude.ai) razem z `decyzje.md`.
-> Aktualizuj co 2–3 tygodnie. Ostatnia aktualizacja: 2026-12-07.
+> Aktualizuj co 2–3 tygodnie. Ostatnia aktualizacja: 2026-12-25.
 
 ## Podstawowe informacje
 
@@ -37,9 +37,11 @@ System działa na własnym serwerze (dane klientów nie trafiają do zewnętrzny
 | Model | HerBERT (`allegro/herbert-base-cased`), fine-tuning w PyTorch + Hugging Face Transformers |
 | Dane treningowe | `allegro/klej-allegro-reviews` (oceny 1–2 → negatywna, 3 → neutralna, 4–5 → pozytywna) |
 | API | FastAPI + Pydantic, serwer Uvicorn |
-| Baza danych | PostgreSQL (Docker), SQLAlchemy |
-| Pozyskiwanie danych | symulator strumienia (APScheduler) |
+| Baza danych | PostgreSQL, SQLAlchemy, migracje Alembic |
+| Przetwarzanie | kolejka w bazie (kolumna statusu) + osobny proces worker |
+| Pozyskiwanie danych | symulator strumienia (APScheduler), webhook, import CSV (wzorzec Adapter) |
 | Dashboard | Streamlit + Plotly |
+| Jakość i wdrożenie | pytest, ruff, GitHub Actions (CI), Docker + Docker Compose |
 
 ## Stan realizacji
 
@@ -50,15 +52,16 @@ opisywać wyłącznie jako projekt / kierunki rozwoju, dopóki nie zostaną zaim
 |---|---|
 | Fine-tuning modelu HerBERT (3 klasy) | |
 | API: predykcja (`/sentiment/predict`) i przyjmowanie opinii do kolejki (`POST /reviews`, 202) | |
-| Webhook dla sklepów (`POST /webhooks/{source_name}`), formaty tłumaczone przez wzorzec Adapter | Klucze API dla sklepów, ochrona przed duplikatami opinii |
+| Webhook dla sklepów (`POST /webhooks/{source_name}`), formaty tłumaczone przez wzorzec Adapter | Klucze API dla sklepów |
 | Import CSV (`POST /imports/{source_name}`): poprawne wiersze do kolejki, błędne w raporcie z numerem wiersza; obsługa plików z Excela | |
+| Ochrona przed duplikatami (webhook i CSV): numer opinii nadany przez sklep; ponowna wysyłka → 200 z istniejącą opinią (idempotencja), w CSV lista `duplicates` | |
 | Baza danych: produkty, opinie, predykcje | Silnik alertów + powiadomienia (e-mail / komunikator) |
 | Symulator strumienia opinii | Logowanie i role użytkowników |
 | Dashboard: przegląd, produkty, monitoring modelu | Rozbieżności ocena vs treść, aspekty (dostawa, jakość, cena) |
 | Jedna konfiguracja (`pydantic-settings`), przypięte wersje bibliotek | |
 | Pełna konteneryzacja: cały system (baza, migracje i seed, API, worker, symulator, dashboard) startuje jednym `docker compose up` | |
 | CI: GitHub Actions przy każdym pushu uruchamia linter (ruff) i testy (z PostgreSQL) | |
-| Testy automatyczne: 24 (jednostkowe + integracyjne API i kolejki), osobna baza testowa | |
+| Testy automatyczne: 27 (jednostkowe + integracyjne API i kolejki), osobna baza testowa | |
 | Migracje schematu bazy (Alembic) | |
 | Zapis oceny klienta, źródła opinii i wersji modelu | |
 | Model wczytywany przy starcie API (lifespan), endpoint `/health` (200/503) | |
@@ -93,7 +96,10 @@ opisywać wyłącznie jako projekt / kierunki rozwoju, dopóki nie zostaną zaim
 
 - Opinie ze zbioru Allegro Reviews są przypisywane do produktów losowo — treść nie zawsze pasuje do produktu (ograniczenie symulacji).
 - Zbiór danych jest niezbalansowany (przewaga opinii pozytywnych); klasa neutralna jest najtrudniejsza.
-- Brak integracji z prawdziwym sklepem — strumień danych jest symulowany.
+- Brak integracji z prawdziwym sklepem — strumień danych jest symulowany; webhook i import CSV sprawdzone na przykładowych formatach sklepów.
+- Webhook i import CSV nie wymagają (jeszcze) klucza API.
+- Ochrona przed duplikatami działa tylko dla opinii z numerem nadanym przez sklep; dwie identyczne prośby
+  w tej samej chwili dają błąd 500 przy drugiej (w bazie i tak zostaje jedna opinia).
 
 ## Zasady dla asystenta AI
 

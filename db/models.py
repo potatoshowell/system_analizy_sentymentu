@@ -1,5 +1,5 @@
 from datetime import datetime
-from sqlalchemy import String, Text, Float, Boolean, DateTime, ForeignKey, Integer
+from sqlalchemy import String, Text, Float, Boolean, DateTime, ForeignKey, Integer, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from db.session import Base
 
@@ -23,7 +23,7 @@ class StagingReview(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     text: Mapped[str] = mapped_column(Text, nullable=False)
-    rating: Mapped[int] = mapped_column(Integer, nullable=True) # Oryginalna ocena 1-5 z Allegro
+    rating: Mapped[int | None] = mapped_column(Integer, nullable=True) # Oryginalna ocena 1-5 z Allegro
     product_id: Mapped[int] = mapped_column(Integer, ForeignKey("products.id"), nullable=False)
     is_processed: Mapped[bool] = mapped_column(Boolean, default=False) # Czy symulator już ją pobrał?
 
@@ -39,15 +39,19 @@ class RawReview(Base):
     text: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     # ocena 1-5 od klienta, NULL = sklep nie zbiera ocen
-    original_rating: Mapped[int] = mapped_column(Integer, nullable=True)
+    original_rating: Mapped[int | None] = mapped_column(Integer, nullable=True)
     source: Mapped[str] = mapped_column(String(50), nullable=False) # np. user_input, web_scraper, simulator
-
+    # numer opinii w systemie sklepu; NULL = źródło go nie podaje (symulator, POST /reviews)
+    external_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
     status: Mapped[str] = mapped_column(String(20), nullable=False, index=True) # pending, processing, done, failed
-    error_message: Mapped[str] = mapped_column(Text, nullable=True) # opis błędu, tylko gdy status = failed
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True) # opis błędu, tylko gdy status = failed
 
     product = relationship("Product", back_populates="raw_reviews")
     prediction = relationship("SentimentPrediction", back_populates="review", 
                               uselist=False, cascade="all, delete-orphan")
+    __table_args__ = (
+        UniqueConstraint('source', 'external_id', name='uq_raw_reviews_source_external_id'),
+    )
 
 
 class SentimentPrediction(Base):

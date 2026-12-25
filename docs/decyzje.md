@@ -79,6 +79,15 @@ Uzasadnienia przy decyzjach z okresu przed 2026-12-07 zostały spisane z perspek
 - **Wymagane UTF-8 zamiast zgadywania kodowania:** zgadywanie bywa zawodne; Excel ma opcję „CSV UTF-8”. Separator `,` lub `;` rozpoznawany automatycznie.
 - **Odrzucone:** „wszystko albo nic” (jedna literówka blokuje cały plik).
 
+### Ochrona przed duplikatami: numer opinii ze sklepu, duplikat = 200 (2026-12-25)
+- **Dlaczego:** sklep ponawia wysyłkę, gdy nie dostał odpowiedzi; sprzedawca może wgrać ten sam CSV dwa razy.
+  Opinia jest rozpoznawana po parze (źródło, numer nadany przez sklep), z `UniqueConstraint` w bazie jako ostatnią linią obrony.
+- **Duplikat → 200 z numerem istniejącej opinii (idempotencja):** sklep dostaje potwierdzenie, że opinia jest bezpieczna,
+  i nie musi obsługiwać specjalnego błędu. W imporcie CSV powtórzone wiersze w osobnej liście `duplicates`.
+- **Odrzucone:** porównywanie treści (wolne, a dwie różne opinie mogą mieć tę samą treść);
+  `409 Conflict` (poprawne, ale zmusza sklep do traktowania udanej ponownej wysyłki jak błędu).
+- **Znane ograniczenie:** dwie identyczne prośby w tej samej chwili → druga dostaje 500 (dane pozostają poprawne).
+
 ### PostgreSQL w Dockerze
 - **Dlaczego:** relacyjna baza produkcyjnej klasy, łatwe zapytania analityczne (SQL) dla dashboardu; Docker daje identyczne środowisko na każdym komputerze.
 - Port 5433 zamiast domyślnego 5432, żeby nie kolidować z lokalnie zainstalowanym PostgreSQL.
