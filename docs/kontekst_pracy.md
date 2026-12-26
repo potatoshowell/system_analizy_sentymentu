@@ -56,12 +56,12 @@ opisywać wyłącznie jako projekt / kierunki rozwoju, dopóki nie zostaną zaim
 | Import CSV (`POST /imports/{source_name}`): poprawne wiersze do kolejki, błędne w raporcie z numerem wiersza; obsługa plików z Excela | |
 | Ochrona przed duplikatami (webhook i CSV): numer opinii nadany przez sklep; ponowna wysyłka → 200 z istniejącą opinią (idempotencja), w CSV lista `duplicates` | |
 | Baza danych: produkty, opinie, predykcje | Silnik alertów + powiadomienia (e-mail / komunikator) |
-| Symulator strumienia opinii | Logowanie i role użytkowników |
+| Symulator strumienia opinii + scenariusz incydentu („wadliwa partia”: `python -m ingestion.incident --product N --count 30`) | Logowanie i role użytkowników |
 | Dashboard: przegląd, produkty, monitoring modelu | Rozbieżności ocena vs treść, aspekty (dostawa, jakość, cena) |
 | Jedna konfiguracja (`pydantic-settings`), przypięte wersje bibliotek | |
 | Pełna konteneryzacja: cały system (baza, migracje i seed, API, worker, symulator, dashboard) startuje jednym `docker compose up` | |
 | CI: GitHub Actions przy każdym pushu uruchamia linter (ruff) i testy (z PostgreSQL) | |
-| Testy automatyczne: 27 (jednostkowe + integracyjne API i kolejki), osobna baza testowa | |
+| Testy automatyczne: 29 (jednostkowe + integracyjne API i kolejki), osobna baza testowa | |
 | Migracje schematu bazy (Alembic) | |
 | Zapis oceny klienta, źródła opinii i wersji modelu | |
 | Model wczytywany przy starcie API (lifespan), endpoint `/health` (200/503) | |
